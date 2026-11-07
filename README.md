@@ -6,7 +6,8 @@ Herramienta de terminal para analizar listas de canciones y pasarlas de una plat
 
 - [x] Etapa 1: `mudanza analizar lista.csv`
 - [x] Etapa 2: leer listas de Spotify
-- [ ] Etapa 3: buscar canciones y crear la lista en YouTube Music
+- [x] Etapa 3a: buscar las canciones en YouTube Music
+- [ ] Etapa 3b: crear la lista en tu cuenta de YouTube Music
 - [ ] Etapa 4: publicar en GitHub
 
 ## Instalar (desarrollo)
@@ -25,6 +26,15 @@ mudanza analizar ejemplos/lista.csv
    mudanza importar exportify "Mi lista.csv" -o mi-lista.csv
    mudanza analizar mi-lista.csv
    ```
+
+## Buscar en YouTube Music
+
+```bash
+mudanza ytmusic buscar mi-lista.csv -o encontradas.csv
+```
+
+No necesita iniciar sesión. Cada canción queda marcada como `ok` (segura), `dudosa` (revísala) o `no` (no encontrada).
+Abre `encontradas.csv`, borra las filas que no quieras pasar y guárdalo: será la entrada para crear la lista.
 
 ## Spotify con la API oficial (requiere Premium)
 

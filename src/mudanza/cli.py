@@ -53,6 +53,17 @@ def importar(args):
     return 0
 
 
+def ytmusic_buscar(args):
+    from collections import Counter
+    from .ytmusic import buscar, escribir_resultados
+    filas = buscar(leer_csv(args.archivo))
+    escribir_resultados(filas, args.salida)
+    cuenta = Counter(f["estado"] for f in filas)
+    print(f"\nEncontradas: {cuenta['ok']}   Revisar: {cuenta['dudosa']}   No encontradas: {cuenta['no']}")
+    print(f"Resultados en {args.salida}. Revisa las filas 'dudosa' antes de crear la lista.")
+    return 0
+
+
 def main(argv=None):
     # En Windows, sin esto los acentos salen rotos en Git Bash y al redirigir a un archivo
     sys.stdout.reconfigure(encoding="utf-8")
@@ -77,6 +88,12 @@ def main(argv=None):
     p.add_argument("lista", help="ID o enlace de la lista (lo da `mudanza spotify listas`)")
     p.add_argument("-o", "--salida", default="lista.csv", help="archivo CSV de salida (por defecto: lista.csv)")
     p.set_defaults(func=spotify_exportar)
+
+    yt = ordenes.add_parser("ytmusic", help="pasar listas a YouTube Music").add_subparsers(dest="accion", required=True)
+    p = yt.add_parser("buscar", help="busca cada canción del CSV en YouTube Music (no toca tu cuenta)")
+    p.add_argument("archivo", help="CSV de mudanza")
+    p.add_argument("-o", "--salida", default="encontradas.csv", help="CSV de resultados (por defecto: encontradas.csv)")
+    p.set_defaults(func=ytmusic_buscar)
 
     args = parser.parse_args(argv)
     try:
