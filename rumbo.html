@@ -1,0 +1,362 @@
+<title>rumbo para bash</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: single 960px column; hero = pitch + live terminal that dresses as the viewer's own OS terminal */
+:root {
+  --bg: #eef2f0; --surface: #ffffff; --fg: #14201c; --muted: #56655f; --line: #d3dcd8; --accent: #0d7363; --accent-soft: #d6ece7;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1412; --surface: #151d1a; --fg: #e2ebe7; --muted: #93a39c; --line: #26322d; --accent: #4cc7b0; --accent-soft: #173a33; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1412; --surface: #151d1a; --fg: #e2ebe7; --muted: #93a39c; --line: #26322d; --accent: #4cc7b0; --accent-soft: #173a33; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+.wrap { max-width: 960px; margin: 0 auto; padding-block: 48px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 64px; }
+h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.1 }
+h1 { font-size: clamp(2.6rem, 7vw, 4.2rem); font-weight: 800; letter-spacing: -0.02em }
+h1 code { font-family: var(--mono); color: var(--accent); font-size: .8em }
+h2 { font-size: 1.7rem; font-weight: 800 }
+p { margin: 0; max-width: 65ch }
+.eyebrow { font: 600 .75rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted) }
+.lede { font-size: 1.15rem; color: var(--muted) }
+section { display: grid; gap: 20px; min-width: 0 }
+.hero { display: grid; gap: 28px }
+.hero-text { display: grid; gap: 14px }
+code, kbd { font-family: var(--mono); font-size: .9em }
+:not(pre) > code { background: var(--accent-soft); padding: .1em .35em; border-radius: 4px }
+a { color: var(--accent) }
+button { font: 600 .85rem var(--body); cursor: pointer }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+/* ---------- terminal ---------- */
+.os-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: .9rem }
+.os-pick button { background: transparent; color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px }
+.os-pick button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg) }
+.term { --t-bg: #300a24; --t-fg: #eeeeec; --t-bar: #2b2b2b; --t-bar-fg: #dcdcdc; --t-pr: #8ae234; --t-path: #729fcf; --t-mark: #34e2e2; --t-err: #ef2929;
+  border-radius: 10px; overflow: hidden; box-shadow: 0 18px 40px -18px rgba(0,0,0,.45); border: 1px solid rgba(0,0,0,.25); min-width: 0 }
+.term[data-os="mac"] { --t-bg: #1e1e1e; --t-fg: #e6e6e6; --t-bar: #3a3a3c; --t-bar-fg: #c7c7cc; --t-pr: #e6e6e6; --t-path: #e6e6e6; --t-mark: #5ac8fa; --t-err: #ff6b6b; border-radius: 12px }
+.term[data-os="win"] { --t-bg: #0c0c0c; --t-fg: #cccccc; --t-bar: #202020; --t-bar-fg: #ffffff; --t-pr: #16c60c; --t-path: #3b78ff; --t-mark: #61d6d6; --t-err: #e74856; border-radius: 8px }
+.bar { background: var(--t-bar); color: var(--t-bar-fg); display: flex; align-items: center; gap: 10px; padding: 8px 12px; font: 13px/1 var(--body); min-height: 36px }
+.bar .title { flex: 1; text-align: center; opacity: .85 }
+.dots, .wbtns { display: none; gap: 8px }
+.dots i { width: 12px; height: 12px; border-radius: 50%; display: block }
+.dots i:nth-child(1) { background: #ff5f57 } .dots i:nth-child(2) { background: #febc2e } .dots i:nth-child(3) { background: #28c840 }
+.term[data-os="mac"] .dots { display: flex }
+.term[data-os="win"] .bar { padding: 0 0 0 8px; align-items: stretch }
+.term[data-os="win"] .bar .title { flex: 0 1 auto; text-align: left; background: var(--t-bg); padding: 10px 14px; margin-top: 6px; border-radius: 6px 6px 0 0 }
+.term[data-os="win"] .wbtns { display: flex; margin-left: auto; gap: 0 }
+.wbtns i { width: 44px; display: grid; place-items: center; font-style: normal; font-size: 12px }
+.term[data-os="linux"] .lbtns { display: flex }
+.lbtns { display: none; gap: 6px } .lbtns i { width: 14px; height: 14px; border-radius: 50%; background: #555; display: block }
+.lbtns i:last-child { background: #e95420 }
+.screen { background: var(--t-bg); color: var(--t-fg); font: 14px/1.5 var(--mono); padding: 14px 16px; height: 340px; overflow: auto; white-space: pre-wrap; word-break: break-word; cursor: text }
+.screen .pr { color: var(--t-pr); font-weight: 700 } .screen .pa { color: var(--t-path); font-weight: 700 }
+.screen .mk { color: var(--t-mark) } .screen .er { color: var(--t-err) } .screen .dim { opacity: .6 }
+.inline { display: flex; min-width: 0 }
+.inline input { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--t-fg); font: inherit; padding: 0; caret-color: var(--t-fg) }
+.inline input:focus { outline: none }
+.hint { color: var(--muted); font-size: .9rem }
+
+/* ---------- blocks ---------- */
+.steps { display: grid; gap: 18px; counter-reset: s; padding: 0; margin: 0; list-style: none }
+.steps li { display: grid; grid-template-columns: 32px 1fr; gap: 6px 12px; min-width: 0 }
+.steps li::before { counter-increment: s; content: counter(s); grid-row: span 2; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--bg); display: grid; place-items: center; font: 700 .85rem var(--mono) }
+.steps li > * { min-width: 0 }
+.code { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0 }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 13px/1.55 var(--mono) }
+.code pre.tall { max-height: 320px }
+.code button { position: absolute; top: 8px; right: 8px; background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 5px 10px }
+.code:has(button) pre { padding-right: 96px }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600 }
+details[open] summary { margin-bottom: 10px }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface) }
+table { border-collapse: collapse; width: 100%; font-size: .95rem }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top }
+tr:last-child td { border-bottom: 0 }
+th { font: 600 .75rem var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+td code { white-space: nowrap }
+.reqs { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none }
+.reqs li { border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: .9rem; background: var(--surface) }
+footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 20px }
+@media (min-width: 860px) { .hero { grid-template-columns: 1fr 1.25fr; align-items: center } }
+@media (prefers-reduced-motion: no-preference) { .screen { scroll-behavior: smooth } }
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-text">
+      <span class="eyebrow">Paquete para bash · v1.0</span>
+      <h1><code>rumbo</code><br>Salta a tus carpetas por su nombre.</h1>
+      <p class="lede">Guarda una carpeta con <code>rumbo marca</code> y vuelve a ella desde cualquier sitio con <code>rumbo ir</code>. Una sola función de bash, sin dependencias, con autocompletado por Tab.</p>
+    </div>
+    <div style="display:grid;gap:10px;min-width:0">
+      <div class="os-pick" role="group" aria-label="Aspecto de la terminal">
+        <span>Tu terminal:</span>
+        <button type="button" data-os="linux" id="os-linux">Linux</button>
+        <button type="button" data-os="mac" id="os-mac">macOS</button>
+        <button type="button" data-os="win" id="os-win">Windows</button>
+      </div>
+      <div class="term" id="term" data-os="linux">
+        <div class="bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="title" id="t-title">tu@equipo: ~</span>
+          <span class="lbtns" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="wbtns" aria-hidden="true"><i>&#x2014;</i><i>&#x25A2;</i><i>&#x2715;</i></span>
+        </div>
+        <div class="screen" id="screen" aria-live="polite"><div id="out"></div><label class="inline"><span id="ps"></span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Escribe una orden"></label></div>
+      </div>
+      <p class="hint">Es una simulación: prueba <code>rumbo lista</code>, <code>rumbo ir web</code>, <code>cd ~/Descargas</code> y <code>rumbo marca</code>. <kbd>Tab</kbd> completa, <kbd>↑</kbd> repite.</p>
+    </div>
+  </header>
+
+  <section id="instalar">
+    <span class="eyebrow">Instalación</span>
+    <h2>Un pegado y listo</h2>
+    <ul class="reqs" aria-label="Requisitos">
+      <li>bash 4 o superior</li><li>Linux</li><li>macOS (dentro de <code>bash</code>)</li><li>Windows con WSL o Git Bash</li>
+    </ul>
+    <ol class="steps">
+      <li><strong>Copia y pega esto en tu terminal.</strong>
+        <div><p class="hint" style="margin-bottom:10px">Crea <code>~/.rumbo.sh</code>, lo añade a tu <code>~/.bashrc</code> una sola vez y lo carga en la sesión actual.</p>
+        <div class="code"><button type="button" data-copy="install" id="copy-install">Copiar</button><pre class="tall" id="install"></pre></div></div></li>
+      <li><strong>Marca tu primera carpeta.</strong>
+        <div class="code"><button type="button" data-copy="first" id="copy-first">Copiar</button><pre id="first">cd ~/proyectos/web
+rumbo marca web
+cd ~ &amp;&amp; rumbo ir web</pre></div></li>
+    </ol>
+    <details>
+      <summary>Ver el código de rumbo.sh</summary>
+      <div class="code"><button type="button" data-copy="source-view" id="copy-src">Copiar</button><pre class="tall" id="source-view"></pre></div>
+    </details>
+    <p class="hint">Para desinstalar: borra <code>~/.rumbo.sh</code>, la línea <code>source ~/.rumbo.sh</code> de <code>~/.bashrc</code> y, si quieres, tus marcas en <code>~/.rumbo</code>.</p>
+  </section>
+
+  <section id="ordenes">
+    <span class="eyebrow">Referencia</span>
+    <h2>Órdenes</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Orden</th><th>Atajo</th><th>Qué hace</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td><code>marca [nombre]</code></td><td><code>m</code></td><td>Guarda la carpeta actual. Sin nombre, usa el de la carpeta. Si el nombre ya existe, lo sustituye.</td><td><code>rumbo marca api</code></td></tr>
+        <tr><td><code>ir &lt;nombre&gt;</code></td><td><code>i</code></td><td>Cambia a la carpeta guardada.</td><td><code>rumbo ir api</code></td></tr>
+        <tr><td><code>lista</code></td><td><code>l</code></td><td>Muestra todas las marcas con su ruta.</td><td><code>rumbo l</code></td></tr>
+        <tr><td><code>borra &lt;nombre&gt;</code></td><td><code>b</code></td><td>Elimina una marca. La carpeta no se toca.</td><td><code>rumbo borra api</code></td></tr>
+        <tr><td><code>ayuda</code></td><td><code>h</code></td><td>Muestra el resumen de uso.</td><td><code>rumbo</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint">Los nombres admiten letras, números, <code>_</code> y <code>-</code>. Tras <code>ir</code> y <code>borra</code>, <kbd>Tab</kbd> completa con tus marcas.</p>
+  </section>
+
+  <section id="config">
+    <span class="eyebrow">Configuración</span>
+    <h2>Variables de entorno</h2>
+    <p>Defínelas en <code>~/.bashrc</code> <em>antes</em> de la línea <code>source ~/.rumbo.sh</code>.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Variable</th><th>Por defecto</th><th>Para qué sirve</th></tr></thead>
+      <tbody>
+        <tr><td><code>RUMBO_FILE</code></td><td><code>~/.rumbo</code></td><td>Archivo donde se guardan las marcas. Útil para sincronizarlo con Dropbox o un repo de dotfiles.</td></tr>
+        <tr><td><code>RUMBO_COLOR</code></td><td><code>1</code></td><td>Pon <code>0</code> para quitar el color. El color solo se usa cuando la salida es una terminal.</td></tr>
+      </tbody>
+    </table></div>
+    <p>El archivo de marcas es texto plano, una marca por línea con el formato <code>nombre=ruta</code>. Puedes editarlo a mano:</p>
+    <div class="code"><pre>web=/home/tu/proyectos/web
+api=/home/tu/proyectos/api
+facturas=/home/tu/Documentos/facturas</pre></div>
+    <div class="code"><button type="button" data-copy="cfg" id="copy-cfg">Copiar</button><pre id="cfg"># ~/.bashrc
+export RUMBO_FILE="$HOME/dotfiles/rumbo"
+export RUMBO_COLOR=0
+source ~/.rumbo.sh
+alias r=rumbo   # opcional: r ir web</pre></div>
+  </section>
+
+  <footer>rumbo · licencia MIT · una función de bash de unas 50 líneas.</footer>
+</div>
+
+<script type="text/plain" id="rumbo-src"># rumbo: marcadores de carpetas para bash
+RUMBO_FILE="${RUMBO_FILE:-$HOME/.rumbo}"
+RUMBO_COLOR="${RUMBO_COLOR:-1}"
+
+rumbo() {
+  local cmd="${1:-ayuda}" name="$2" path c="" r=""
+  [[ $RUMBO_COLOR == 1 && -t 1 ]] && c=$'\e[36m' r=$'\e[0m'
+  touch "$RUMBO_FILE" || return 1
+  case "$cmd" in
+    marca|m)
+      [[ -z $name ]] && name="${PWD##*/}"
+      [[ $name =~ ^[A-Za-z0-9_-]+$ ]] || { echo "rumbo: nombre no válido: '$name' (usa letras, números, _ y -)" >&2; return 1; }
+      grep -v "^$name=" "$RUMBO_FILE" > "$RUMBO_FILE.tmp"; mv "$RUMBO_FILE.tmp" "$RUMBO_FILE"
+      printf '%s=%s\n' "$name" "$PWD" >> "$RUMBO_FILE"
+      echo "marcada ${c}$name${r} → $PWD" ;;
+    ir|i)
+      path=$(grep -m1 "^$name=" "$RUMBO_FILE" | cut -d= -f2-)
+      [[ -n $path ]] || { echo "rumbo: no hay ninguna marca llamada '$name'. Mira: rumbo lista" >&2; return 1; }
+      cd "$path" || return 1 ;;
+    lista|l)
+      [[ -s $RUMBO_FILE ]] || { echo "Sin marcas todavía. Crea una con: rumbo marca <nombre>"; return 0; }
+      while IFS='=' read -r n p; do printf '%s%-14s%s %s\n' "$c" "$n" "$r" "$p"; done < "$RUMBO_FILE" ;;
+    borra|b)
+      grep -q "^$name=" "$RUMBO_FILE" || { echo "rumbo: no hay ninguna marca llamada '$name'" >&2; return 1; }
+      grep -v "^$name=" "$RUMBO_FILE" > "$RUMBO_FILE.tmp"; mv "$RUMBO_FILE.tmp" "$RUMBO_FILE"
+      echo "borrada $name" ;;
+    ayuda|h|-h|--help)
+      echo "uso: rumbo <orden> [nombre]
+  marca [nombre]  guarda la carpeta actual (por defecto, con su nombre)
+  ir <nombre>     salta a la carpeta guardada
+  lista           muestra todas las marcas
+  borra <nombre>  elimina una marca
+  ayuda           muestra esta ayuda" ;;
+    *) echo "rumbo: orden desconocida '$cmd'. Prueba: rumbo ayuda" >&2; return 1 ;;
+  esac
+}
+
+_rumbo_complete() {
+  local cur="${COMP_WORDS[COMP_CWORD]}"
+  if (( COMP_CWORD == 1 )); then
+    COMPREPLY=($(compgen -W "marca ir lista borra ayuda" -- "$cur"))
+  elif [[ ${COMP_WORDS[1]} =~ ^(ir|i|borra|b)$ ]]; then
+    COMPREPLY=($(compgen -W "$(cut -d= -f1 "$RUMBO_FILE" 2>/dev/null)" -- "$cur"))
+  fi
+}
+complete -F _rumbo_complete rumbo
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+const src = $('rumbo-src').textContent.trim();
+$('source-view').textContent = src;
+$('install').textContent = "cat > ~/.rumbo.sh <<'RUMBO_EOF'\n" + src + "\nRUMBO_EOF\n" +
+  "grep -qxF 'source ~/.rumbo.sh' ~/.bashrc 2>/dev/null || echo 'source ~/.rumbo.sh' >> ~/.bashrc\nsource ~/.rumbo.sh && echo 'rumbo instalado'";
+
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  const pre = $(b.dataset.copy), done = t => { b.textContent = t; setTimeout(() => b.textContent = 'Copiar', 1800); };
+  navigator.clipboard.writeText(pre.textContent).then(() => done('Copiado'), () => {
+    const r = document.createRange(); r.selectNodeContents(pre);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r); done('Pulsa Ctrl+C');
+  });
+}));
+
+/* ---------- OS-dressed terminal ---------- */
+const term = $('term'), titles = { linux: 'tu@equipo: ', mac: 'tu — bash — 80×24', win: 'Ubuntu (WSL)' };
+function setOS(os) {
+  term.dataset.os = os;
+  document.querySelectorAll('.os-pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.os === os));
+  drawPrompt();
+}
+document.querySelectorAll('.os-pick button').forEach(b => b.addEventListener('click', () => setOS(b.dataset.os)));
+const plat = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent).toLowerCase();
+const detected = /win/.test(plat) ? 'win' : /mac|iphone|ipad/.test(plat) ? 'mac' : 'linux';
+
+/* ---------- fake shell ---------- */
+const HOME = '/home/tu';
+const dirs = new Set(['/', '/home', HOME, HOME + '/proyectos', HOME + '/proyectos/web', HOME + '/proyectos/api',
+  HOME + '/Descargas', HOME + '/Documentos', HOME + '/Documentos/facturas', '/etc', '/tmp']);
+const files = { [HOME + '/proyectos/web']: ['index.html', 'package.json'], [HOME + '/proyectos/api']: ['main.go', 'go.mod'],
+  [HOME + '/Descargas']: ['foto.jpg', 'manual.pdf'], [HOME + '/Documentos/facturas']: ['2026-10.pdf', '2026-11.pdf'] };
+const marks = new Map([['web', HOME + '/proyectos/web'], ['facturas', HOME + '/Documentos/facturas']]);
+let cwd = HOME;
+const hist = []; let hi = 0;
+const out = $('out'), input = $('cmd'), screen = $('screen');
+
+const tilde = p => p === HOME ? '~' : p.startsWith(HOME + '/') ? '~' + p.slice(HOME.length) : p;
+function resolve(p) {
+  if (!p || p === '~') return HOME;
+  if (p.startsWith('~/')) p = HOME + p.slice(1);
+  const parts = (p.startsWith('/') ? [] : cwd.split('/').filter(Boolean));
+  for (const seg of p.split('/')) { if (!seg || seg === '.') continue; if (seg === '..') parts.pop(); else parts.push(seg); }
+  return '/' + parts.join('/');
+}
+function line(segs) {
+  const d = document.createElement('div');
+  for (const [cls, txt] of segs) { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = txt; d.append(s); }
+  out.append(d);
+}
+const say = (t, cls = '') => line([[cls, t]]);
+function promptSegs() { return [['pr', 'tu@equipo'], ['', ':'], ['pa', tilde(cwd)], ['', '$ ']]; }
+function drawPrompt() {
+  const ps = $('ps'); ps.textContent = '';
+  for (const [c, t] of promptSegs()) { const s = document.createElement('span'); if (c) s.className = c; s.textContent = t; ps.append(s); }
+  $('t-title').textContent = term.dataset.os === 'linux' ? titles.linux + tilde(cwd) : titles[term.dataset.os];
+}
+const HELP = `uso: rumbo <orden> [nombre]
+  marca [nombre]  guarda la carpeta actual (por defecto, con su nombre)
+  ir <nombre>     salta a la carpeta guardada
+  lista           muestra todas las marcas
+  borra <nombre>  elimina una marca
+  ayuda           muestra esta ayuda`;
+
+function rumbo(cmd = 'ayuda', name) {
+  switch (cmd) {
+    case 'marca': case 'm':
+      if (!name) name = cwd.split('/').pop() || '';
+      if (!/^[A-Za-z0-9_-]+$/.test(name)) return say(`rumbo: nombre no válido: '${name}' (usa letras, números, _ y -)`, 'er');
+      marks.delete(name); marks.set(name, cwd);
+      return line([['', 'marcada '], ['mk', name], ['', ' → ' + cwd]]);
+    case 'ir': case 'i':
+      if (!marks.has(name)) return say(`rumbo: no hay ninguna marca llamada '${name || ''}'. Mira: rumbo lista`, 'er');
+      cwd = marks.get(name); return;
+    case 'lista': case 'l':
+      if (!marks.size) return say('Sin marcas todavía. Crea una con: rumbo marca <nombre>');
+      for (const [n, p] of marks) line([['mk', n.padEnd(14)], ['', ' ' + p]]);
+      return;
+    case 'borra': case 'b':
+      if (!marks.has(name)) return say(`rumbo: no hay ninguna marca llamada '${name || ''}'`, 'er');
+      marks.delete(name); return say('borrada ' + name);
+    case 'ayuda': case 'h': case '-h': case '--help': return say(HELP);
+    default: return say(`rumbo: orden desconocida '${cmd}'. Prueba: rumbo ayuda`, 'er');
+  }
+}
+function run(raw) {
+  line([...promptSegs(), ['', raw]]);
+  const [c, ...a] = raw.trim().split(/\s+/);
+  if (!c) return;
+  if (c === 'rumbo' || c === 'r') return rumbo(a[0], a[1]);
+  if (c === 'cd') { const p = resolve(a[0]); return dirs.has(p) ? void (cwd = p) : say(`bash: cd: ${a[0]}: No existe el archivo o el directorio`, 'er'); }
+  if (c === 'pwd') return say(cwd);
+  if (c === 'ls') {
+    const base = resolve(a[0]);
+    if (!dirs.has(base)) return say(`ls: no se puede acceder a '${a[0]}': No existe el archivo o el directorio`, 'er');
+    const kids = [...dirs].filter(d => d !== base && d.startsWith(base === '/' ? '/' : base + '/') && !d.slice(base.length + 1).includes('/')).map(d => d.split('/').pop());
+    const segs = []; kids.forEach(k => segs.push(['pa', k + '  '])); (files[base] || []).forEach(f => segs.push(['', f + '  ']));
+    return segs.length ? line(segs) : undefined;
+  }
+  if (c === 'clear') { out.textContent = ''; return; }
+  if (c === 'help') return say('Órdenes de la demo: rumbo, cd, ls, pwd, clear. Prueba: rumbo ayuda', 'dim');
+  say(`${c}: no se encontró la orden (en esta demo solo hay rumbo, cd, ls, pwd y clear)`, 'er');
+}
+function complete(v) {
+  const parts = v.split(' '), last = parts[parts.length - 1];
+  let pool = [];
+  if (parts.length === 1) pool = ['rumbo', 'cd', 'ls', 'pwd', 'clear'];
+  else if ((parts[0] === 'rumbo' || parts[0] === 'r') && parts.length === 2) pool = ['marca', 'ir', 'lista', 'borra', 'ayuda'];
+  else if ((parts[0] === 'rumbo' || parts[0] === 'r') && parts.length === 3 && /^(ir|i|borra|b)$/.test(parts[1])) pool = [...marks.keys()];
+  else if (parts[0] === 'cd' && parts.length === 2) {
+    const slash = last.lastIndexOf('/'), dirPart = slash >= 0 ? last.slice(0, slash + 1) : '', base = resolve(dirPart || '.');
+    pool = [...dirs].filter(d => d.startsWith(base === '/' ? '/' : base + '/') && !d.slice(base.length + 1).includes('/') && d !== base).map(d => dirPart + d.split('/').pop() + '/');
+  }
+  const hits = pool.filter(p => p.startsWith(last));
+  if (hits.length === 1) { parts[parts.length - 1] = hits[0]; return parts.join(' ') + (hits[0].endsWith('/') ? '' : ' '); }
+  if (hits.length > 1) { line([...promptSegs(), ['', v]]); say(hits.join('  ')); }
+  return v;
+}
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const v = input.value; input.value = ''; if (v.trim()) hist.push(v); hi = hist.length; run(v); drawPrompt(); screen.scrollTop = screen.scrollHeight; }
+  else if (e.key === 'Tab') { e.preventDefault(); input.value = complete(input.value); screen.scrollTop = screen.scrollHeight; }
+  else if (e.key === 'ArrowUp' && hi > 0) { e.preventDefault(); input.value = hist[--hi]; }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); hi = Math.min(hist.length, hi + 1); input.value = hist[hi] || ''; }
+  else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); out.textContent = ''; }
+});
+screen.addEventListener('click', () => { if (!getSelection().toString()) input.focus({ preventScroll: true }); });
+
+// sample session so the first frame already shows rumbo at work
+setOS(detected);
+['rumbo lista', 'cd ~/proyectos/api', 'rumbo marca', 'cd /etc', 'rumbo ir api', 'pwd'].forEach(c => { run(c); hist.push(c); });
+hi = hist.length; drawPrompt();
+</script>
