@@ -3,7 +3,7 @@ import argparse
 import sys
 
 from . import __version__
-from .lista import leer_csv, resumen
+from .lista import escribir_csv, leer_csv, resumen
 
 
 def analizar(args):
@@ -25,6 +25,34 @@ def analizar(args):
     return 0
 
 
+def spotify_listas(args):
+    from . import spotify
+    sp = spotify.conectar()
+    for id_, nombre, total in spotify.mis_listas(sp):
+        print(f"{id_}  {total:>5}  {nombre}")
+    return 0
+
+
+def spotify_exportar(args):
+    from . import spotify
+    canciones = spotify.canciones_de(spotify.conectar(), args.lista)
+    if not canciones:
+        print("mudanza: la lista no tiene canciones que se puedan leer. "
+              "Spotify solo da el contenido de listas tuyas o colaborativas.", file=sys.stderr)
+        return 1
+    escribir_csv(canciones, args.salida)
+    print(f"Guardadas {len(canciones)} canciones en {args.salida}")
+    return 0
+
+
+def importar(args):
+    from .exportify import leer_exportify
+    canciones = leer_exportify(args.archivo)
+    escribir_csv(canciones, args.salida)
+    print(f"Guardadas {len(canciones)} canciones en {args.salida}")
+    return 0
+
+
 def main(argv=None):
     # En Windows, sin esto los acentos salen rotos en Git Bash y al redirigir a un archivo
     sys.stdout.reconfigure(encoding="utf-8")
@@ -37,8 +65,25 @@ def main(argv=None):
     p.add_argument("archivo", help="ruta al CSV (columnas: titulo,artista,album,duracion)")
     p.set_defaults(func=analizar)
 
+    p = ordenes.add_parser("importar", help="convierte un CSV de otra herramienta al formato de mudanza")
+    p.add_argument("formato", choices=["exportify"], help="herramienta que creó el archivo")
+    p.add_argument("archivo", help="CSV descargado")
+    p.add_argument("-o", "--salida", default="lista.csv", help="archivo CSV de salida (por defecto: lista.csv)")
+    p.set_defaults(func=importar)
+
+    sp = ordenes.add_parser("spotify", help="leer tus listas de Spotify").add_subparsers(dest="accion", required=True)
+    sp.add_parser("listas", help="muestra tus listas con su ID").set_defaults(func=spotify_listas)
+    p = sp.add_parser("exportar", help="guarda una lista de Spotify en CSV")
+    p.add_argument("lista", help="ID o enlace de la lista (lo da `mudanza spotify listas`)")
+    p.add_argument("-o", "--salida", default="lista.csv", help="archivo CSV de salida (por defecto: lista.csv)")
+    p.set_defaults(func=spotify_exportar)
+
     args = parser.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except Exception as e:  # errores de red, de Spotify o de permisos: mensaje claro en vez de una traza
+        print(f"mudanza: {e}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

@@ -30,6 +30,15 @@ def leer_csv(ruta):
         return canciones
 
 
+def escribir_csv(canciones, ruta):
+    """Guarda las canciones en el mismo formato que lee leer_csv."""
+    with open(ruta, "w", newline="", encoding="utf-8") as f:
+        escritor = csv.writer(f)
+        escritor.writerow(["titulo", "artista", "album", "duracion"])
+        for c in canciones:
+            escritor.writerow([c.titulo, c.artista, c.album, f"{c.segundos // 60}:{c.segundos % 60:02d}"])
+
+
 def clave(c):
     """Dos canciones son la misma si coinciden título y artista, sin mirar mayúsculas."""
     return (c.titulo.casefold(), c.artista.casefold())

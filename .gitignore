@@ -6,3 +6,4 @@ dist/
 # credenciales de las plataformas (etapas siguientes): nunca al repositorio
 .env
 .cache*
+/*.csv

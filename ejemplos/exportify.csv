@@ -1,0 +1,4 @@
+"Track URI","Track Name","Artist URI(s)","Artist Name(s)","Album URI","Album Name","Album Artist URI(s)","Album Artist Name(s)","Album Release Date","Album Image URL","Disc Number","Track Number","Track Duration (ms)","Track Preview URL","Explicit","Popularity","ISRC"
+"spotify:track:1","Con altura","spotify:artist:1, spotify:artist:2","Rosalía, J Balvin","spotify:album:1","Con altura","spotify:artist:1","Rosalía","2019-03-28","","1","1","161560","","false","70","ES0000000001"
+"spotify:track:2","Lamento boliviano","spotify:artist:3","Enanitos Verdes","spotify:album:2","Igual que ayer","spotify:artist:3","Enanitos Verdes","1994-01-01","","1","3","226000","","false","60","AR0000000002"
+"spotify:track:3","Canción de prueba","spotify:artist:4","Crosby\, Stills & Nash","spotify:album:3","Daylight Again","spotify:artist:4","Crosby\, Stills & Nash","1982-06-21","","1","1","205300","","false","40","US0000000003"
