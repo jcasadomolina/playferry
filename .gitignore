@@ -7,3 +7,5 @@ dist/
 .env
 .cache*
 /*.csv
+# cabeceras copiadas del navegador: llevan tu cookie de Google
+*cabeceras*.txt

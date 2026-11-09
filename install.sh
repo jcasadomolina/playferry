@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Instalador de mudanza (Linux, macOS y Git Bash en Windows).
+# Crea un entorno de Python propio y deja el comando `mudanza` disponible en tu terminal.
+set -euo pipefail
+
+REPO="https://github.com/jcasadomolina/mudanza"
+DESTINO="${MUDANZA_HOME:-$HOME/.local/share/mudanza}"
+ENLACES="$HOME/.local/bin"
+
+if [[ -t 1 ]]; then azul=$'\e[1;34m' verde=$'\e[32m' rojo=$'\e[1;31m' negrita=$'\e[1m' fin=$'\e[0m'
+else azul="" verde="" rojo="" negrita="" fin=""; fi
+paso()     { printf '%s==>%s %s%s%s\n' "$azul" "$fin" "$negrita" "$*" "$fin"; }
+ok()       { printf '%s✔%s %s\n' "$verde" "$fin" "$*"; }
+falla()    { printf '%sError:%s %s\n' "$rojo" "$fin" "$*" >&2; exit 1; }
+pregunta() { local r; read -r -p "? $1 [s/n] " r </dev/tty; [[ $r =~ ^[sSyY] ]]; }
+
+# 1. El código: la carpeta de este script si es el repo clonado; si no (p. ej. con curl), se clona
+aqui="$(cd "$(dirname "${BASH_SOURCE[0]:-.}")" 2>/dev/null && pwd || true)"
+if [[ -f "$aqui/pyproject.toml" ]] && grep -q '^name = "mudanza"' "$aqui/pyproject.toml"; then
+  codigo="$aqui"
+else
+  command -v git >/dev/null || falla "necesitas git: https://git-scm.com/downloads"
+  codigo="$DESTINO/codigo"
+  paso "Descargando mudanza"
+  if [[ -d "$codigo/.git" ]]; then git -C "$codigo" pull -q; else git clone -q --depth 1 "$REPO" "$codigo"; fi
+fi
+
+# 2. Python 3.10 o superior
+paso "Buscando Python 3.10 o superior"
+py=""
+for candidato in python3 python py; do
+  if command -v "$candidato" >/dev/null && "$candidato" -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
+    py="$candidato"; break
+  fi
+done
+[[ -n "$py" ]] || falla "no encuentro Python 3.10+. Instálalo desde https://www.python.org/downloads/"
+ok "$("$py" --version)"
+
+# 3. Entorno propio, para no mezclar las librerías de mudanza con las de tu sistema
+paso "Instalando en $DESTINO"
+"$py" -m venv "$DESTINO/venv"
+bin="$DESTINO/venv/bin"
+[[ -d "$bin" ]] || bin="$DESTINO/venv/Scripts"   # así se llama en Windows
+"$bin/python" -m pip install -q --disable-pip-version-check "$codigo"
+ok "$("$bin/mudanza" --version) instalado"
+
+# 4. El comando `mudanza` en una carpeta del PATH
+mkdir -p "$ENLACES"
+printf '#!/usr/bin/env bash\nexec "%s/mudanza" "$@"\n' "$bin" > "$ENLACES/mudanza"
+chmod +x "$ENLACES/mudanza"
+case ":$PATH:" in
+  *":$ENLACES:"*) ;;
+  *)
+    rc="$HOME/.bashrc"; [[ "${SHELL:-}" == */zsh ]] && rc="$HOME/.zshrc"
+    if pregunta "¿Añado $ENLACES a tu PATH (en $rc) para usar mudanza desde cualquier terminal?"; then
+      printf '\nexport PATH="%s:$PATH"\n' "$ENLACES" >> "$rc"
+      ok "Añadido. Abre una terminal nueva para que surta efecto."
+    else
+      printf 'Puedes ejecutarlo con: %s/mudanza\n' "$ENLACES"
+    fi ;;
+esac
+
+paso "Listo"
+printf 'Escribe %smudanza%s para empezar.\n' "$negrita" "$fin"

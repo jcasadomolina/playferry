@@ -2,7 +2,7 @@ import unittest
 
 from mudanza.lista import Cancion
 from mudanza.parecido import estado, palabras, parecido
-from mudanza.ytmusic import buscar
+from mudanza.ytmusic import buscar, elegir
 
 
 def resultado(titulo, artistas, segundos, video="v1"):
@@ -42,6 +42,23 @@ class TestBuscar(unittest.TestCase):
                         Cancion("Inventada", "Nadie", "", 100)], yt=YTFalso(), aviso=lambda _: None)
         self.assertEqual((filas[0]["estado"], filas[0]["video_id"]), ("ok", "bueno"))
         self.assertEqual((filas[1]["estado"], filas[1]["video_id"]), ("no", ""))
+
+
+class TestElegir(unittest.TestCase):
+    filas = [
+        {"estado": "ok", "video_id": "a", "titulo": "Uno", "artista": "X"},
+        {"estado": "dudosa", "video_id": "b", "titulo": "Dos", "artista": "X"},
+        {"estado": "no", "video_id": "", "titulo": "Tres", "artista": "X"},
+        {"estado": "ok", "video_id": "a", "titulo": "Uno", "artista": "X"},  # repetida en la lista original
+    ]
+
+    def test_solo_seguras_y_sin_repetir(self):
+        ids, fuera = elegir(self.filas)
+        self.assertEqual(ids, ["a"])
+        self.assertEqual([f["titulo"] for f in fuera], ["Dos", "Tres"])
+
+    def test_incluir_dudosas(self):
+        self.assertEqual(elegir(self.filas, incluir_dudosas=True)[0], ["a", "b"])
 
 
 if __name__ == "__main__":

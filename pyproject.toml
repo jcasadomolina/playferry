@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mudanza"
-version = "0.1.0"
+version = "0.2.0"
 description = "Analiza y pasa listas de canciones de una plataforma de música a otra."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -12,6 +12,7 @@ license = "MIT"
 dependencies = [
     "spotipy>=2.26",     # 2.26 ya usa los endpoints de Spotify de 2026 (/playlists/{id}/items)
     "ytmusicapi>=1.12",
+    "rich>=13",          # colores, tablas, barras de progreso y preguntas en la terminal
 ]
 
 # Esto es lo que convierte el paquete en un comando de terminal:
