@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mudanza.exportify import leer_exportify
-from mudanza.lista import Cancion
+from playferry.exportify import leer_exportify
+from playferry.lista import Cancion
 
 EJEMPLO = Path(__file__).parent.parent / "ejemplos" / "exportify.csv"
 

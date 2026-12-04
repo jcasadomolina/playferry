@@ -1,8 +1,8 @@
 import unittest
 
-from mudanza.lista import Cancion
-from mudanza.parecido import estado, palabras, parecido
-from mudanza.ytmusic import buscar, elegir
+from playferry.lista import Cancion
+from playferry.parecido import estado, palabras, parecido
+from playferry.ytmusic import buscar, elegir
 
 
 def resultado(titulo, artistas, segundos, video="v1"):

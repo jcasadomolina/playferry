@@ -1,9 +1,9 @@
-﻿# Instalador de mudanza para Windows (PowerShell o cmd).
-# Crea un entorno de Python propio y deja el comando `mudanza` disponible en cualquier terminal.
+﻿# Instalador de PlayFerry para Windows (PowerShell o cmd).
+# Crea un entorno de Python propio y deja el comando `playferry` disponible en cualquier terminal.
 $ErrorActionPreference = 'Stop'
 
-$repo = 'https://github.com/jcasadomolina/mudanza'
-$destino = if ($env:MUDANZA_HOME) { $env:MUDANZA_HOME } else { Join-Path $env:LOCALAPPDATA 'mudanza' }
+$repo = 'https://github.com/jcasadomolina/playferry'
+$destino = if ($env:PLAYFERRY_HOME) { $env:PLAYFERRY_HOME } else { Join-Path $env:LOCALAPPDATA 'playferry' }
 
 function Paso($t)  { Write-Host '==> ' -ForegroundColor Blue -NoNewline; Write-Host $t -ForegroundColor White }
 function Ok($t)    { Write-Host '✔ ' -ForegroundColor Green -NoNewline; Write-Host $t }
@@ -14,7 +14,7 @@ $codigo = $PSScriptRoot
 if (-not $codigo -or -not (Test-Path (Join-Path $codigo 'pyproject.toml'))) {
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Falla 'necesitas git: https://git-scm.com/download/win' }
     $codigo = Join-Path $destino 'codigo'
-    Paso 'Descargando mudanza'
+    Paso 'Descargando PlayFerry'
     if (Test-Path (Join-Path $codigo '.git')) { git -C $codigo pull -q } else { git clone -q --depth 1 $repo $codigo }
 }
 
@@ -35,23 +35,23 @@ Paso "Instalando en $destino"
 & $py -m venv (Join-Path $destino 'venv')
 $scripts = Join-Path $destino 'venv\Scripts'
 & "$scripts\python.exe" -m pip install -q --disable-pip-version-check $codigo
-if ($LASTEXITCODE -ne 0) { Falla 'pip no pudo instalar mudanza' }
-Ok "$(& "$scripts\mudanza.exe" --version) instalado"
+if ($LASTEXITCODE -ne 0) { Falla 'pip no pudo instalar playferry' }
+Ok "$(& "$scripts\playferry.exe" --version) instalado"
 
-# 4. Un lanzador mudanza.cmd en su propia carpeta (añadir venv\Scripts al PATH taparía tu python)
+# 4. Un lanzador playferry.cmd en su propia carpeta (añadir venv\Scripts al PATH taparía tu python)
 $bin = Join-Path $destino 'bin'
 New-Item -ItemType Directory -Force $bin | Out-Null
-Set-Content -Path (Join-Path $bin 'mudanza.cmd') -Value "@`"$scripts\mudanza.exe`" %*" -Encoding ascii
+Set-Content -Path (Join-Path $bin 'playferry.cmd') -Value "@`"$scripts\playferry.exe`" %*" -Encoding ascii
 $ruta = [Environment]::GetEnvironmentVariable('Path', 'User')
 if (($ruta -split ';') -notcontains $bin) {
-    $r = Read-Host '? ¿Añado mudanza a tu PATH para usarlo desde cualquier terminal? [s/n]'
+    $r = Read-Host '? ¿Añado playferry a tu PATH para usarlo desde cualquier terminal? [s/n]'
     if ($r -match '^[sSyY]') {
         [Environment]::SetEnvironmentVariable('Path', "$ruta;$bin", 'User')
         Ok 'Añadido. Abre una terminal nueva para que surta efecto.'
     } else {
-        Write-Host "Puedes ejecutarlo con: $bin\mudanza.cmd"
+        Write-Host "Puedes ejecutarlo con: $bin\playferry.cmd"
     }
 }
 
 Paso 'Listo'
-Write-Host 'Escribe ' -NoNewline; Write-Host 'mudanza' -ForegroundColor White -NoNewline; Write-Host ' para empezar.'
+Write-Host 'Escribe ' -NoNewline; Write-Host 'playferry' -ForegroundColor White -NoNewline; Write-Host ' para empezar.'

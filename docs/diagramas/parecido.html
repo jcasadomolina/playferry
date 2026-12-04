@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cómo decide si es la misma canción · PlayFerry</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f7f2ea; color: #24205a; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: #5f5a72; margin-bottom: 0.5rem; }
+    h1 { font-family: 'Instrument Serif', serif; font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: #24205a; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Comparador · PlayFerry</p>
+    <h1>Cómo decide si es la misma canción</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 16 960 648" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="parecido-title parecido-desc">
+        <title id="parecido-title">Cómo decide si es la misma canción</title>
+        <desc id="parecido-desc">Cada resultado de YouTube Music se puntúa por título, artista y duración; el mejor se añade si llega a 0,75, se te pregunta entre 0,5 y 0,75 y se descarta por debajo.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5f5a72"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#d4481e"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3b5bb5"/></marker>
+          <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#5f5a72" stroke-width="1.2"/></marker>
+        </defs>
+        <rect y="16" width="960" height="648" fill="#f7f2ea"/>
+<path d="M 448,96 V 108 Q 448,116 440,116 H 280 Q 272,116 272,124 V 160" fill="none" stroke="#5f5a72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 480,96 V 160" fill="none" stroke="#5f5a72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 512,96 V 108 Q 512,116 520,116 H 680 Q 688,116 688,124 V 160" fill="none" stroke="#5f5a72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 272,224 V 244 Q 272,252 280,252 H 432 Q 440,252 440,260 V 288" fill="none" stroke="#5f5a72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 480,224 V 288" fill="none" stroke="#5f5a72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 688,224 V 244 Q 688,252 680,252 H 528 Q 520,252 520,260 V 288" fill="none" stroke="#5f5a72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 480,352 V 392" fill="none" stroke="#5f5a72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 536,432 H 640" fill="none" stroke="#d4481e" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+<path d="M 480,472 V 520" fill="none" stroke="#5f5a72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 424,432 H 320" fill="none" stroke="#5f5a72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="566" y="414" width="44" height="12" rx="2" fill="#f7f2ea"/>
+<text x="588" y="423" fill="#d4481e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">≥ 0,75</text>
+<rect x="492" y="490" width="68" height="12" rx="2" fill="#f7f2ea"/>
+<text x="526" y="499" fill="#5f5a72" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">0,5 – 0,75</text>
+<rect x="344" y="414" width="56" height="12" rx="2" fill="#f7f2ea"/>
+<text x="372" y="423" fill="#5f5a72" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">&lt; 0,5</text>
+<rect x="376" y="40" width="208" height="56" rx="20" fill="#f7f2ea"/>
+<rect x="376" y="40" width="208" height="56" rx="20" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<text x="480" y="66" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Tu canción y 5 resultados</text>
+<text x="480" y="80" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">de YouTube Music</text>
+<rect x="192" y="160" width="160" height="64" rx="6" fill="#f7f2ea"/>
+<rect x="192" y="160" width="160" height="64" rx="6" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<rect x="200" y="168" width="36" height="12" rx="2" fill="transparent" stroke="rgba(36,32,90,0.40)" stroke-width="0.8"/>
+<text x="218" y="177" fill="#24205a" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">50 %</text>
+<text x="272" y="196" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Título</text>
+<text x="272" y="212" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">palabras en común</text>
+<rect x="400" y="160" width="160" height="64" rx="6" fill="#f7f2ea"/>
+<rect x="400" y="160" width="160" height="64" rx="6" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<rect x="408" y="168" width="36" height="12" rx="2" fill="transparent" stroke="rgba(36,32,90,0.40)" stroke-width="0.8"/>
+<text x="426" y="177" fill="#24205a" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">30 %</text>
+<text x="480" y="196" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Artista</text>
+<text x="480" y="212" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">basta con uno</text>
+<rect x="608" y="160" width="160" height="64" rx="6" fill="#f7f2ea"/>
+<rect x="608" y="160" width="160" height="64" rx="6" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<rect x="616" y="168" width="36" height="12" rx="2" fill="transparent" stroke="rgba(36,32,90,0.40)" stroke-width="0.8"/>
+<text x="634" y="177" fill="#24205a" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">20 %</text>
+<text x="688" y="196" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Duración</text>
+<text x="688" y="212" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">±3 s igual · 30 s no</text>
+<rect x="400" y="288" width="160" height="64" rx="6" fill="#f7f2ea"/>
+<rect x="400" y="288" width="160" height="64" rx="6" fill="rgba(212,72,30,0.08)" stroke="#d4481e" stroke-width="1"/>
+<rect x="408" y="296" width="36" height="12" rx="2" fill="transparent" stroke="rgba(212,72,30,0.50)" stroke-width="0.8"/>
+<text x="426" y="305" fill="#d4481e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SUMA</text>
+<text x="480" y="324" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Elige el mejor</text>
+<text x="480" y="340" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">puntos de 0 a 1</text>
+<polygon points="480,392 536,432 480,472 424,432" fill="#f7f2ea"/>
+<polygon points="480,392 536,432 480,472 424,432" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<text x="480" y="436" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">¿Puntos?</text>
+<rect x="640" y="408" width="160" height="48" rx="20" fill="#f7f2ea"/>
+<rect x="640" y="408" width="160" height="48" rx="20" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<text x="720" y="430" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Encontrada</text>
+<text x="720" y="444" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">se añade a la lista</text>
+<rect x="400" y="520" width="160" height="48" rx="20" fill="#f7f2ea"/>
+<rect x="400" y="520" width="160" height="48" rx="20" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<text x="480" y="542" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Por revisar</text>
+<text x="480" y="556" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tú decides [s/n]</text>
+<rect x="160" y="408" width="160" height="48" rx="20" fill="#f7f2ea"/>
+<rect x="160" y="408" width="160" height="48" rx="20" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<text x="240" y="430" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">No está</text>
+<text x="240" y="444" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">se queda fuera</text>
+<line x1="40" y1="600" x2="920" y2="600" stroke="rgba(36,32,90,0.10)" stroke-width="0.8"/>
+<text x="40" y="616" fill="#5f5a72" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEYENDA</text>
+<rect x="40" y="632" width="18" height="10" rx="5" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<text x="64" y="640" fill="#5f5a72" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Inicio o resultado</text>
+<rect x="182" y="632" width="14" height="10" rx="2" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<text x="206" y="640" fill="#5f5a72" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Criterio</text>
+<rect x="274" y="632" width="14" height="10" rx="2" fill="rgba(212,72,30,0.08)" stroke="#d4481e" stroke-width="1"/>
+<text x="294" y="640" fill="#5f5a72" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Decisión clave</text>
+<polygon points="400,631 408,637 400,643 392,637" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<text x="416" y="640" fill="#5f5a72" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Umbral</text>
+<line x1="474" y1="638" x2="502" y2="638" stroke="#d4481e" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<text x="510" y="640" fill="#5f5a72" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Camino habitual</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

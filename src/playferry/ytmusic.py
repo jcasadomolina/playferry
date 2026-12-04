@@ -12,7 +12,7 @@ from pathlib import Path
 from .lista import Cancion
 from .parecido import estado, parecido
 
-CONFIG = Path.home() / ".config" / "mudanza"
+from . import CONFIG
 SESION_OAUTH = CONFIG / "ytmusic-oauth.json"
 SESION = CONFIG / "ytmusic-navegador.json"  # método antiguo (cabeceras del navegador), se sigue aceptando
 CLIENTE_GOOGLE = CONFIG / "google-cliente.json"
@@ -24,8 +24,8 @@ COLUMNAS = ["titulo", "artista", "album", "duracion", "estado", "parecido", "yt_
 
 def cliente_google():
     """(client_id, client_secret) del proyecto de Google Cloud, o None si no está configurado."""
-    if os.environ.get("MUDANZA_GOOGLE_ID") and os.environ.get("MUDANZA_GOOGLE_SECRET"):
-        return os.environ["MUDANZA_GOOGLE_ID"], os.environ["MUDANZA_GOOGLE_SECRET"]
+    if os.environ.get("PLAYFERRY_GOOGLE_ID") and os.environ.get("PLAYFERRY_GOOGLE_SECRET"):
+        return os.environ["PLAYFERRY_GOOGLE_ID"], os.environ["PLAYFERRY_GOOGLE_SECRET"]
     if CLIENTE_GOOGLE.exists():
         datos = json.loads(CLIENTE_GOOGLE.read_text(encoding="utf-8"))
         return datos["client_id"], datos["client_secret"]
@@ -87,7 +87,7 @@ def cliente():
         return YTMusic(str(SESION_OAUTH), oauth_credentials=OAuthCredentials(client_id=client_id, client_secret=client_secret))
     if SESION.exists():
         return YTMusic(str(SESION))
-    raise RuntimeError("no has iniciado sesión en YouTube Music. Ejecuta `mudanza` y sigue el asistente.")
+    raise RuntimeError("no has iniciado sesión en YouTube Music. Ejecuta `playferry` y sigue el asistente.")
 
 
 def conectar_navegador(archivo_cabeceras):
@@ -162,7 +162,7 @@ def leer_resultados(ruta):
     with open(ruta, newline="", encoding="utf-8-sig") as f:
         filas = list(csv.DictReader(f))
     if filas and not {"estado", "video_id"} <= filas[0].keys():
-        raise ValueError(f"{ruta} no es un resultado de `mudanza ytmusic buscar`")
+        raise ValueError(f"{ruta} no es un resultado de `playferry ytmusic buscar`")
     return filas
 
 
@@ -181,7 +181,7 @@ def elegir(filas, incluir_dudosas=False):
     return ids, fuera
 
 
-def crear_lista(nombre, ids, descripcion="Creada con mudanza", yt=None):
+def crear_lista(nombre, ids, descripcion="Creada con PlayFerry", yt=None):
     yt = yt or cliente()
     # shortcut: se envían todas las canciones de una vez; si una lista de cientos falla, habrá que mandarlas por tandas
     respuesta = yt.create_playlist(nombre, descripcion, privacy_status="PRIVATE", video_ids=ids)

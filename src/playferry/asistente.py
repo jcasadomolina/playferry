@@ -1,4 +1,4 @@
-"""Asistente interactivo: lo que se abre al escribir `mudanza` sin nada más."""
+"""Asistente interactivo: lo que se abre al escribir `playferry` sin nada más."""
 import re
 import time
 import webbrowser
@@ -131,7 +131,7 @@ def obtener_exportacion():
 
 def youtube_a_spotify():
     ui.recuadro("Desde febrero de 2026, Spotify solo permite usar su API a apps cuyo dueño tiene Premium.\n"
-                "Sin ella no se pueden crear listas en Spotify desde mudanza.\n\n"
+                "Sin ella no se pueden crear listas en Spotify desde PlayFerry.\n\n"
                 "Lo que sí puedo hacer es guardar tu lista de YouTube Music en un CSV,\n"
                 "para que no la pierdas y puedas importarla cuando sea posible.", titulo="No disponible", estilo="yellow")
     if ui.si_no("¿Quieres ver tus listas de YouTube Music y guardar una?"):
@@ -196,9 +196,9 @@ def sesion_youtube():
 
 
 def configurar_google():
-    ui.recuadro("Para iniciar sesión en YouTube Music, mudanza necesita el [bold]Client ID[/] y el\n"
+    ui.recuadro("Para iniciar sesión en YouTube Music, PlayFerry necesita el [bold]Client ID[/] y el\n"
                 "[bold]Client secret[/] de un proyecto de Google Cloud. Solo se pide una vez.\n\n"
-                "Si alguien te ha pasado mudanza, pídeselos. Si eres quien lo mantiene,\n"
+                "Si alguien te ha pasado PlayFerry, pídeselos. Si eres quien lo mantiene,\n"
                 "el README explica cómo crearlos (sección «Google Cloud»).", titulo="Configuración inicial", estilo="yellow")
     client_id = ui.texto("Client ID")
     from rich.prompt import Prompt

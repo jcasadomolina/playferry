@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mudanza.cli import main
-from mudanza.lista import leer_csv, resumen
+from playferry.cli import main
+from playferry.lista import leer_csv, resumen
 
 EJEMPLO = Path(__file__).parent.parent / "ejemplos" / "lista.csv"
 

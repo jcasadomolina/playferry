@@ -3,8 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mudanza"
-version = "0.2.0"
+name = "playferry"
+version = "0.3.0"
 description = "Analiza y pasa listas de canciones de una plataforma de música a otra."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,6 +16,6 @@ dependencies = [
 ]
 
 # Esto es lo que convierte el paquete en un comando de terminal:
-# al instalarlo, pip crea un ejecutable "mudanza" que llama a mudanza.cli:main
+# al instalarlo, pip crea un ejecutable "playferry" que llama a playferry.cli:main
 [project.scripts]
-mudanza = "mudanza.cli:main"
+playferry = "playferry.cli:main"

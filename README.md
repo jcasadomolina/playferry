@@ -1,6 +1,20 @@
-# mudanza
+<div align="center">
 
-Pasa tus listas de canciones de Spotify a YouTube Music desde la terminal, con un asistente que te guía paso a paso.
+<img src="docs/logo.svg" alt="PlayFerry" width="120">
+
+# PlayFerry
+
+**Pasa tus listas de canciones de Spotify a YouTube Music desde la terminal.**
+
+[![Versión](https://img.shields.io/badge/versión-0.3.0-ff6a3d?style=flat-square)](pyproject.toml)
+[![Licencia](https://img.shields.io/badge/licencia-MIT-24205a?style=flat-square)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org)
+[![rich](https://img.shields.io/badge/rich-terminal-ffb238?style=flat-square)](https://github.com/Textualize/rich)
+[![ytmusicapi](https://img.shields.io/badge/ytmusicapi-1.12+-FF0033?style=flat-square&logo=youtubemusic&logoColor=white)](https://github.com/sigma67/ytmusicapi)
+
+[Qué hace](#qué-hace) • [Instalar](#instalar) • [Usar](#usar) • [Cómo funciona](#cómo-funciona-por-dentro) • [Estructura](#estructura)
+
+</div>
 
 ```
 ==> Paso 2 de 4 · Buscar las canciones en YouTube Music
@@ -9,85 +23,110 @@ Pasa tus listas de canciones de Spotify a YouTube Music desde la terminal, con u
 ✔ Lista creada: https://music.youtube.com/playlist?list=...
 ```
 
+> [!TIP]
+> No hace falta Spotify Premium. Lo único que harás fuera de la terminal es iniciar sesión en el navegador.
+
+## Qué hace
+
+- **Un asistente que te guía**: preguntas de sí o no (`s/n`, también vale `y/n`) y tablas con tus listas y canciones en cada paso.
+- **Spotify → YouTube Music**: abre [Exportify](https://exportify.app), detecta solo el archivo que descargas, busca cada canción y crea la lista privada en tu cuenta.
+- **Decide si es la misma canción** comparando título, artista y duración. Las dudosas te las enseña para que decidas tú.
+- **Inicio de sesión sin contraseñas**: YouTube Music usa un código en `google.com/device`. PlayFerry nunca ve tu contraseña.
+- **Ver y guardar tus listas** de YouTube Music en CSV.
+- **YouTube Music → Spotify** aparece en el menú, pero no está disponible: Spotify exige Premium al dueño de la app para crear listas.
+
 ## Instalar
 
 Necesitas [git](https://git-scm.com/downloads) y [Python 3.10 o superior](https://www.python.org/downloads/).
 
-**Linux, macOS o Git Bash (Windows)**
+| Sistema | Órdenes |
+|---|---|
+| Linux, macOS o Git Bash | `git clone https://github.com/jcasadomolina/playferry && cd playferry && bash install.sh` |
+| Windows (PowerShell) | `git clone https://github.com/jcasadomolina/playferry; cd playferry; powershell -ExecutionPolicy Bypass -File install.ps1` |
 
-```bash
-git clone https://github.com/jcasadomolina/mudanza
-cd mudanza
-bash install.sh
-```
-
-**Windows (cmd o PowerShell)**
-
-```bash
-git clone https://github.com/jcasadomolina/mudanza
-cd mudanza
-powershell -ExecutionPolicy Bypass -File install.ps1
-```
-
-El instalador crea un entorno de Python solo para mudanza y te pregunta si añade el comando al PATH.
-Para actualizar: `git pull` dentro de la carpeta y vuelve a ejecutar el instalador.
+El instalador crea un entorno de Python solo para PlayFerry y te pregunta si añade el comando al PATH.
+Para actualizar, haz `git pull` en la carpeta y vuelve a ejecutar el instalador.
 
 ## Usar
 
 ```bash
-mudanza
+playferry
 ```
 
-El asistente te pregunta qué quieres hacer y te enseña tus listas y canciones en cada paso:
-
-| Opción | Qué hace |
+| Opción del menú | Qué hace |
 |---|---|
-| Spotify → YouTube Music | Abre Exportify para descargar tu lista de Spotify, detecta el archivo solo, busca cada canción en YouTube Music y crea la lista en tu cuenta. |
-| YouTube Music → Spotify | No disponible: Spotify exige Premium al dueño de la app para crear listas. Ofrece guardar tu lista de YouTube Music en CSV. |
+| Spotify → YouTube Music | Exportas la lista con Exportify, PlayFerry busca las canciones, inicias sesión con un código y crea la lista. |
+| YouTube Music → Spotify | No disponible. Ofrece guardar tu lista de YouTube Music en CSV. |
 | Ver mis listas de YouTube Music | Muestra tus listas y sus canciones, y permite guardarlas en CSV. |
+| Cerrar sesión | Borra la sesión de YouTube Music de tu equipo. |
 
-Lo único que harás fuera de la terminal es iniciar sesión en el navegador:
+Todo lo que hace el asistente también se puede hacer con órdenes sueltas, útiles para scripts:
 
-- **Spotify**: en [Exportify](https://exportify.app), una web gratuita, y pulsar *Export* en la lista.
-- **YouTube Music**: la terminal muestra un código; lo introduces en google.com/device con tu cuenta. Solo la primera vez.
+```bash
+playferry importar exportify "Mi lista.csv" -o mi-lista.csv
+playferry analizar mi-lista.csv
+playferry ytmusic buscar mi-lista.csv -o encontradas.csv
+playferry ytmusic crear encontradas.csv --nombre "Mi lista"
+```
 
-Las sesiones se guardan en `~/.config/mudanza/`, nunca dentro del repositorio.
+`playferry --help` muestra todas las opciones.
 
-## Por qué no se lee Spotify directamente
+## Seguridad
+
+- Las sesiones y credenciales se guardan en `~/.config/playferry/`, nunca dentro del repositorio.
+- PlayFerry solo pide permiso para gestionar tu cuenta de YouTube; las listas que crea son privadas.
+- Nunca pegues cookies ni cabeceras del navegador en ningún sitio: con el código de dispositivo no hace falta.
+
+## Cómo funciona por dentro
+
+**Arquitectura.** El asistente lee el CSV que Exportify deja en tu carpeta de Descargas, el cliente de YouTube Music
+busca cada canción por HTTPS y el comparador elige el mejor resultado. Para crear la lista, el cliente inicia sesión con Google.
+
+[![Arquitectura](docs/diagramas/arquitectura.png)](docs/diagramas/arquitectura.html)
+
+**Un traspaso, paso a paso.** La búsqueda no necesita sesión, así que PlayFerry busca primero y solo te pide iniciar sesión
+al final. Mientras introduces el código en tu navegador, pregunta a Google cada 5 segundos si ya has dado permiso.
+
+[![Secuencia de un traspaso](docs/diagramas/secuencia.png)](docs/diagramas/secuencia.html)
+
+**¿Es la misma canción?** De cada resultado se puntúa el título (palabras en común, sin tildes ni `feat.`), el artista
+(basta con que coincida uno) y la duración. El mejor se añade si llega a 0,75; entre 0,5 y 0,75 te lo pregunta.
+
+[![Comparador](docs/diagramas/parecido.png)](docs/diagramas/parecido.html)
+
+### Por qué no se lee Spotify directamente
 
 Desde febrero de 2026, Spotify solo deja usar su API a apps cuyo dueño tiene Premium, con un máximo de 5 usuarios.
-Por eso mudanza usa Exportify, que tiene su propia app autorizada. El código para la API oficial sigue disponible
-(`mudanza spotify listas`) por si tienes Premium; necesita la variable `SPOTIFY_CLIENT_ID` de una app creada en
+Por eso PlayFerry usa Exportify, que tiene su propia app autorizada. El código para la API oficial sigue disponible
+(`playferry spotify listas`) por si tienes Premium; necesita la variable `SPOTIFY_CLIENT_ID` de una app creada en
 <https://developer.spotify.com/dashboard> con la dirección de retorno `http://127.0.0.1:8888/callback`.
 
-## Google Cloud (solo quien mantiene mudanza)
+### Google Cloud (solo quien mantiene PlayFerry)
 
 El inicio de sesión de YouTube Music necesita un proyecto de Google Cloud. Se crea una vez y es gratis:
 
-1. En <https://console.cloud.google.com> crea un proyecto llamado `mudanza`.
+1. En <https://console.cloud.google.com> crea un proyecto.
 2. En *APIs y servicios → Biblioteca*, activa **YouTube Data API v3**.
-3. En *Google Auth Platform* (pantalla de consentimiento), elige **Externo**, pon un nombre y tu correo,
-   y en **Usuarios de prueba** añade tu cuenta y la de cada persona que vaya a usar mudanza.
-4. En *Credenciales → Crear credenciales → ID de cliente de OAuth*, elige **TV y dispositivos de entrada limitada**.
-5. Copia el **Client ID** y el **Client secret**. La primera vez que alguien use mudanza, el asistente se los pide
-   y los guarda en `~/.config/mudanza/google-cliente.json`. También se pueden dar con las variables
-   `MUDANZA_GOOGLE_ID` y `MUDANZA_GOOGLE_SECRET`.
+3. En *Google Auth Platform*, elige **Externo** y en **Usuarios de prueba** añade cada cuenta que vaya a usar PlayFerry.
+4. En *Credenciales → ID de cliente de OAuth*, elige **TV y dispositivos de entrada limitada**.
+5. La primera vez, el asistente pide el **Client ID** y el **Client secret** y los guarda en
+   `~/.config/playferry/google-cliente.json`. También se pueden dar con `PLAYFERRY_GOOGLE_ID` y `PLAYFERRY_GOOGLE_SECRET`.
 
-Mientras la app de Google esté en modo de prueba, admite hasta 100 usuarios de prueba y la sesión caduca a los 7 días:
-mudanza lo detecta y vuelve a mostrar el código.
+En modo de prueba, Google admite hasta 100 usuarios y la sesión caduca a los 7 días; PlayFerry lo detecta y vuelve a mostrar el código.
 
-## Órdenes para scripts
+## Estructura
 
-Todo lo que hace el asistente también se puede hacer con órdenes sueltas:
-
-```bash
-mudanza importar exportify "Mi lista.csv" -o mi-lista.csv
-mudanza analizar mi-lista.csv
-mudanza ytmusic buscar mi-lista.csv -o encontradas.csv
-mudanza ytmusic crear encontradas.csv --nombre "Mi lista"
-```
-
-`mudanza --help` muestra todas las opciones.
+| Archivo | Para qué sirve |
+|---|---|
+| `src/playferry/asistente.py` | El asistente interactivo |
+| `src/playferry/ui.py` | Colores, tablas y preguntas, con [rich](https://github.com/Textualize/rich) |
+| `src/playferry/exportify.py` | Detectar y leer los CSV de Exportify |
+| `src/playferry/ytmusic.py` | Iniciar sesión, buscar y crear listas en YouTube Music |
+| `src/playferry/parecido.py` | Decidir si dos canciones son la misma |
+| `src/playferry/spotify.py` | API oficial de Spotify (necesita Premium) |
+| `src/playferry/cli.py` | Órdenes de terminal |
+| `install.sh`, `install.ps1` | Instaladores |
+| `docs/diagramas/` | Los diagramas de este README, en HTML y PNG |
 
 ## Desarrollo
 
@@ -98,14 +137,11 @@ python -m pip install -e .
 python -m unittest discover -s tests
 ```
 
-| Archivo | Para qué sirve |
-|---|---|
-| `src/mudanza/asistente.py` | El asistente interactivo |
-| `src/mudanza/ui.py` | Colores, tablas y preguntas (con [rich](https://github.com/Textualize/rich)) |
-| `src/mudanza/exportify.py` | Leer y detectar los CSV de Exportify |
-| `src/mudanza/ytmusic.py` | Iniciar sesión, leer, buscar y crear listas en YouTube Music |
-| `src/mudanza/parecido.py` | Decidir si dos canciones son la misma |
-| `src/mudanza/cli.py` | Órdenes de terminal |
-| `install.sh`, `install.ps1` | Instaladores |
+## Cómo se ha hecho
 
-Licencia MIT.
+PlayFerry es un proyecto de aprendizaje de José Antonio Casado Molina, desarrollado paso a paso con ayuda de IA
+([Claude Code](https://claude.com/claude-code)): desde el primer comando `analizar` hasta el asistente, los instaladores y estos diagramas.
+
+## Licencia
+
+[MIT](LICENSE)

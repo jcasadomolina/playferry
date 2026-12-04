@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from mudanza import exportify, ytmusic
-from mudanza.lista import Cancion
+from playferry import exportify, ytmusic
+from playferry.lista import Cancion
 
 EJEMPLOS = Path(__file__).parent.parent / "ejemplos"
 

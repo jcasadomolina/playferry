@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mudanza.lista import Cancion, escribir_csv, leer_csv
-from mudanza.spotify import a_cancion, todas
+from playferry.lista import Cancion, escribir_csv, leer_csv
+from playferry.spotify import a_cancion, todas
 
 
 def entrada(nombre, clave="item", tipo="track"):

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arquitectura de PlayFerry · PlayFerry</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f7f2ea; color: #24205a; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: #5f5a72; margin-bottom: 0.5rem; }
+    h1 { font-family: 'Instrument Serif', serif; font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: #24205a; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Arquitectura · PlayFerry</p>
+    <h1>Arquitectura de PlayFerry</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 56 960 544" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arquitectura-title arquitectura-desc">
+        <title id="arquitectura-title">Arquitectura de PlayFerry</title>
+        <desc id="arquitectura-desc">El asistente lee la lista que Exportify deja en Descargas, el cliente de YouTube Music busca cada canción, el comparador elige el mejor resultado y el cliente crea la lista tras iniciar sesión con Google.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5f5a72"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#d4481e"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3b5bb5"/></marker>
+          <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#5f5a72" stroke-width="1.2"/></marker>
+        </defs>
+        <rect y="56" width="960" height="544" fill="#f7f2ea"/>
+<rect x="24" y="216" width="208" height="144" rx="8" fill="rgba(36,32,90,0.02)" stroke="rgba(36,32,90,0.10)" stroke-width="0.8"/>
+<rect x="98" y="220" width="60" height="12" rx="2" fill="#f7f2ea"/>
+<text x="128" y="229" fill="#6c6880" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">TERMINAL</text>
+<rect x="288" y="88" width="208" height="392" rx="8" fill="rgba(36,32,90,0.02)" stroke="rgba(36,32,90,0.10)" stroke-width="0.8"/>
+<rect x="342" y="92" width="100" height="12" rx="2" fill="#f7f2ea"/>
+<text x="392" y="101" fill="#6c6880" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">NÚCLEO · PYTHON</text>
+<rect x="528" y="88" width="408" height="384" rx="8" fill="rgba(36,32,90,0.02)" stroke="rgba(36,32,90,0.10)" stroke-width="0.8"/>
+<rect x="672" y="92" width="120" height="12" rx="2" fill="#f7f2ea"/>
+<text x="732" y="101" fill="#6c6880" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">FUERA DE PLAYFERRY</text>
+<path d="M 208,272 H 252 Q 260,272 260,264 V 168 Q 260,160 268,160 H 312" fill="none" stroke="#5f5a72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 208,304 H 252 Q 260,304 260,312 V 408 Q 260,416 268,416 H 312" fill="none" stroke="#5f5a72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 392,384 V 320" fill="none" stroke="#d4481e" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+<path d="M 552,160 H 472" fill="none" stroke="#5f5a72" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 760,160 H 712" fill="none" stroke="#5f5a72" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<path d="M 472,416 H 552" fill="none" stroke="#3b5bb5" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 392,448 V 496 Q 392,504 400,504 H 832 Q 840,504 840,496 V 448" fill="none" stroke="#3b5bb5" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="404" y="346" width="80" height="12" rx="2" fill="#f7f2ea"/>
+<text x="444" y="355" fill="#d4481e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">5 RESULTADOS</text>
+<rect x="486" y="146" width="52" height="12" rx="2" fill="#f7f2ea"/>
+<text x="512" y="155" fill="#5f5a72" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LEE CSV</text>
+<rect x="722" y="146" width="28" height="12" rx="2" fill="#f7f2ea"/>
+<text x="736" y="155" fill="#5f5a72" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CSV</text>
+<rect x="492" y="402" width="40" height="12" rx="2" fill="#f7f2ea"/>
+<text x="512" y="411" fill="#3b5bb5" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">HTTPS</text>
+<rect x="596" y="490" width="40" height="12" rx="2" fill="#f7f2ea"/>
+<text x="616" y="499" fill="#3b5bb5" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">OAUTH</text>
+<rect x="48" y="256" width="160" height="64" rx="6" fill="#f7f2ea"/>
+<rect x="48" y="256" width="160" height="64" rx="6" fill="rgba(95,94,90,0.10)" stroke="#6c6880" stroke-width="1"/>
+<rect x="56" y="264" width="32" height="12" rx="2" fill="transparent" stroke="rgba(107,106,101,0.40)" stroke-width="0.8"/>
+<text x="72" y="273" fill="#6c6880" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CLI</text>
+<text x="128" y="292" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Asistente</text>
+<text x="128" y="308" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">playferry · rich</text>
+<rect x="312" y="128" width="160" height="64" rx="6" fill="#f7f2ea"/>
+<rect x="312" y="128" width="160" height="64" rx="6" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<rect x="320" y="136" width="32" height="12" rx="2" fill="transparent" stroke="rgba(36,32,90,0.40)" stroke-width="0.8"/>
+<text x="336" y="145" fill="#24205a" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CSV</text>
+<text x="392" y="164" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Lectura de listas</text>
+<text x="392" y="180" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">exportify.py</text>
+<rect x="312" y="256" width="160" height="64" rx="6" fill="#f7f2ea"/>
+<rect x="312" y="256" width="160" height="64" rx="6" fill="rgba(212,72,30,0.08)" stroke="#d4481e" stroke-width="1"/>
+<rect x="320" y="264" width="40" height="12" rx="2" fill="transparent" stroke="rgba(212,72,30,0.50)" stroke-width="0.8"/>
+<text x="340" y="273" fill="#d4481e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MATCH</text>
+<text x="392" y="292" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Comparador</text>
+<text x="392" y="308" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">parecido.py</text>
+<rect x="312" y="384" width="160" height="64" rx="6" fill="#f7f2ea"/>
+<rect x="312" y="384" width="160" height="64" rx="6" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<rect x="320" y="392" width="32" height="12" rx="2" fill="transparent" stroke="rgba(36,32,90,0.40)" stroke-width="0.8"/>
+<text x="336" y="401" fill="#24205a" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="392" y="420" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Cliente YT Music</text>
+<text x="392" y="436" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ytmusic.py</text>
+<rect x="552" y="128" width="160" height="64" rx="6" fill="#f7f2ea"/>
+<rect x="552" y="128" width="160" height="64" rx="6" fill="rgba(36,32,90,0.05)" stroke="#5f5a72" stroke-width="1"/>
+<rect x="560" y="136" width="40" height="12" rx="2" fill="transparent" stroke="rgba(95,94,90,0.50)" stroke-width="0.8"/>
+<text x="580" y="145" fill="#5f5a72" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DISCO</text>
+<text x="632" y="164" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Carpeta Descargas</text>
+<text x="632" y="180" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Mi lista.csv</text>
+<rect x="760" y="128" width="160" height="64" rx="6" fill="#f7f2ea"/>
+<rect x="760" y="128" width="160" height="64" rx="6" fill="rgba(36,32,90,0.03)" stroke="rgba(36,32,90,0.30)" stroke-width="1"/>
+<rect x="768" y="136" width="32" height="12" rx="2" fill="transparent" stroke="rgba(36,32,90,0.22)" stroke-width="0.8"/>
+<text x="784" y="145" fill="#6c6880" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">WEB</text>
+<text x="840" y="164" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Exportify</text>
+<text x="840" y="180" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">lee tu Spotify</text>
+<rect x="552" y="384" width="160" height="64" rx="6" fill="#f7f2ea"/>
+<rect x="552" y="384" width="160" height="64" rx="6" fill="rgba(36,32,90,0.03)" stroke="rgba(36,32,90,0.30)" stroke-width="1"/>
+<rect x="560" y="392" width="32" height="12" rx="2" fill="transparent" stroke="rgba(36,32,90,0.22)" stroke-width="0.8"/>
+<text x="576" y="401" fill="#6c6880" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+<text x="632" y="420" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">YouTube Music</text>
+<text x="632" y="436" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">buscar · crear lista</text>
+<rect x="760" y="384" width="160" height="64" rx="6" fill="#f7f2ea"/>
+<rect x="760" y="384" width="160" height="64" rx="6" fill="rgba(36,32,90,0.03)" stroke="rgba(36,32,90,0.30)" stroke-width="1"/>
+<rect x="768" y="392" width="32" height="12" rx="2" fill="transparent" stroke="rgba(36,32,90,0.22)" stroke-width="0.8"/>
+<text x="784" y="401" fill="#6c6880" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+<text x="840" y="420" fill="#24205a" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Google</text>
+<text x="840" y="436" fill="#5f5a72" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">google.com/device</text>
+<line x1="40" y1="536" x2="920" y2="536" stroke="rgba(36,32,90,0.10)" stroke-width="0.8"/>
+<text x="40" y="552" fill="#5f5a72" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEYENDA</text>
+<rect x="40" y="568" width="14" height="10" rx="2" fill="rgba(212,72,30,0.08)" stroke="#d4481e" stroke-width="1"/>
+<text x="60" y="576" fill="#5f5a72" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Núcleo</text>
+<rect x="118" y="568" width="14" height="10" rx="2" fill="#ffffff" stroke="#24205a" stroke-width="1"/>
+<text x="138" y="576" fill="#5f5a72" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Módulo</text>
+<rect x="196" y="568" width="14" height="10" rx="2" fill="rgba(95,94,90,0.10)" stroke="#6c6880" stroke-width="1"/>
+<text x="216" y="576" fill="#5f5a72" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Terminal</text>
+<rect x="284" y="568" width="14" height="10" rx="2" fill="rgba(36,32,90,0.05)" stroke="#5f5a72" stroke-width="1"/>
+<text x="304" y="576" fill="#5f5a72" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Archivo</text>
+<rect x="367" y="568" width="14" height="10" rx="2" fill="rgba(36,32,90,0.03)" stroke="rgba(36,32,90,0.30)" stroke-width="1"/>
+<text x="387" y="576" fill="#5f5a72" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Servicio externo</text>
+<line x1="495" y1="574" x2="523" y2="574" stroke="#d4481e" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<text x="531" y="576" fill="#5f5a72" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Flujo principal</text>
+<line x1="634" y1="574" x2="662" y2="574" stroke="#3b5bb5" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<text x="670" y="576" fill="#5f5a72" font-size="8.5" font-family="'Geist', system-ui, sans-serif">HTTPS</text>
+<line x1="723" y1="574" x2="751" y2="574" stroke="#5f5a72" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<text x="759" y="576" fill="#5f5a72" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Descarga</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

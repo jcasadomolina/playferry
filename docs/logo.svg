@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>PlayFerry</title>
+  <defs>
+    <clipPath id="arco"><path d="M48,138 A68,68 0 0 1 184,138 Z"/></clipPath>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="#24205a"/>
+  <path d="M48,138 A68,68 0 0 1 184,138 Z" fill="#ff6a3d"/>
+  <rect x="140" y="94" width="72" height="72" fill="#f5e6c8"/>
+  <rect x="140" y="94" width="72" height="72" fill="#ffb238" clip-path="url(#arco)"/>
+  <circle cx="76" cy="172" r="14" fill="#f5e6c8"/>
+</svg>

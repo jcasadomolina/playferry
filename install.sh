@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Instalador de mudanza (Linux, macOS y Git Bash en Windows).
-# Crea un entorno de Python propio y deja el comando `mudanza` disponible en tu terminal.
+# Instalador de PlayFerry (Linux, macOS y Git Bash en Windows).
+# Crea un entorno de Python propio y deja el comando `playferry` disponible en tu terminal.
 set -euo pipefail
 
-REPO="https://github.com/jcasadomolina/mudanza"
-DESTINO="${MUDANZA_HOME:-$HOME/.local/share/mudanza}"
+REPO="https://github.com/jcasadomolina/playferry"
+DESTINO="${PLAYFERRY_HOME:-$HOME/.local/share/playferry}"
 ENLACES="$HOME/.local/bin"
 
 if [[ -t 1 ]]; then azul=$'\e[1;34m' verde=$'\e[32m' rojo=$'\e[1;31m' negrita=$'\e[1m' fin=$'\e[0m'
@@ -16,12 +16,12 @@ pregunta() { local r; read -r -p "? $1 [s/n] " r </dev/tty; [[ $r =~ ^[sSyY] ]];
 
 # 1. El código: la carpeta de este script si es el repo clonado; si no (p. ej. con curl), se clona
 aqui="$(cd "$(dirname "${BASH_SOURCE[0]:-.}")" 2>/dev/null && pwd || true)"
-if [[ -f "$aqui/pyproject.toml" ]] && grep -q '^name = "mudanza"' "$aqui/pyproject.toml"; then
+if [[ -f "$aqui/pyproject.toml" ]] && grep -q '^name = "playferry"' "$aqui/pyproject.toml"; then
   codigo="$aqui"
 else
   command -v git >/dev/null || falla "necesitas git: https://git-scm.com/downloads"
   codigo="$DESTINO/codigo"
-  paso "Descargando mudanza"
+  paso "Descargando PlayFerry"
   if [[ -d "$codigo/.git" ]]; then git -C "$codigo" pull -q; else git clone -q --depth 1 "$REPO" "$codigo"; fi
 fi
 
@@ -36,29 +36,29 @@ done
 [[ -n "$py" ]] || falla "no encuentro Python 3.10+. Instálalo desde https://www.python.org/downloads/"
 ok "$("$py" --version)"
 
-# 3. Entorno propio, para no mezclar las librerías de mudanza con las de tu sistema
+# 3. Entorno propio, para no mezclar las librerías de PlayFerry con las de tu sistema
 paso "Instalando en $DESTINO"
 "$py" -m venv "$DESTINO/venv"
 bin="$DESTINO/venv/bin"
 [[ -d "$bin" ]] || bin="$DESTINO/venv/Scripts"   # así se llama en Windows
 "$bin/python" -m pip install -q --disable-pip-version-check "$codigo"
-ok "$("$bin/mudanza" --version) instalado"
+ok "$("$bin/playferry" --version) instalado"
 
-# 4. El comando `mudanza` en una carpeta del PATH
+# 4. El comando `playferry` en una carpeta del PATH
 mkdir -p "$ENLACES"
-printf '#!/usr/bin/env bash\nexec "%s/mudanza" "$@"\n' "$bin" > "$ENLACES/mudanza"
-chmod +x "$ENLACES/mudanza"
+printf '#!/usr/bin/env bash\nexec "%s/playferry" "$@"\n' "$bin" > "$ENLACES/playferry"
+chmod +x "$ENLACES/playferry"
 case ":$PATH:" in
   *":$ENLACES:"*) ;;
   *)
     rc="$HOME/.bashrc"; [[ "${SHELL:-}" == */zsh ]] && rc="$HOME/.zshrc"
-    if pregunta "¿Añado $ENLACES a tu PATH (en $rc) para usar mudanza desde cualquier terminal?"; then
+    if pregunta "¿Añado $ENLACES a tu PATH (en $rc) para usar playferry desde cualquier terminal?"; then
       printf '\nexport PATH="%s:$PATH"\n' "$ENLACES" >> "$rc"
       ok "Añadido. Abre una terminal nueva para que surta efecto."
     else
-      printf 'Puedes ejecutarlo con: %s/mudanza\n' "$ENLACES"
+      printf 'Puedes ejecutarlo con: %s/playferry\n' "$ENLACES"
     fi ;;
 esac
 
 paso "Listo"
-printf 'Escribe %smudanza%s para empezar.\n' "$negrita" "$fin"
+printf 'Escribe %splayferry%s para empezar.\n' "$negrita" "$fin"

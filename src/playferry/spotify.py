@@ -1,21 +1,21 @@
 """Leer listas de Spotify con su API oficial.
 
 El inicio de sesión usa OAuth con PKCE: se abre la página de Spotify en el navegador,
-inicias sesión allí y Spotify devuelve un permiso de solo lectura. mudanza nunca ve tu contraseña.
+inicias sesión allí y Spotify devuelve un permiso de solo lectura. PlayFerry nunca ve tu contraseña.
 """
 import os
-from pathlib import Path
+from . import CONFIG
 
 from .lista import Cancion
 
 PERMISOS = "playlist-read-private playlist-read-collaborative"
 REDIRECCION = "http://127.0.0.1:8888/callback"  # Spotify ya no acepta "localhost"; tiene que ser 127.0.0.1
-CACHE = Path.home() / ".config" / "mudanza" / "spotify-token.json"  # fuera del repo, nunca se sube a git
+CACHE = CONFIG / "spotify-token.json"
 
 
 def conectar():
     """Devuelve un cliente de Spotify con sesión iniciada. Pide iniciar sesión solo la primera vez."""
-    import spotipy  # importar aquí para que `mudanza analizar` funcione aunque falte spotipy
+    import spotipy  # importar aquí para que `playferry analizar` funcione aunque falte spotipy
 
     client_id = os.environ.get("SPOTIFY_CLIENT_ID")
     if not client_id:
