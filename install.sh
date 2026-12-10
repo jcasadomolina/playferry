@@ -48,6 +48,30 @@ ok "$("$bin/playferry" --version) instalado"
 mkdir -p "$ENLACES"
 printf '#!/usr/bin/env bash\nexec "%s/playferry" "$@"\n' "$bin" > "$ENLACES/playferry"
 chmod +x "$ENLACES/playferry"
+printf '#!/usr/bin/env bash
+exec "%s/playferry-gui" "$@"
+' "$bin" > "$ENLACES/playferry-gui"
+chmod +x "$ENLACES/playferry-gui"
+
+# 5. La ventana: necesita Tkinter (en Debian/Ubuntu viene aparte, en el paquete python3-tk)
+if "$bin/python" -c 'import tkinter' 2>/dev/null; then
+  if [[ "$(uname -s)" == Linux ]]; then  # acceso directo en el menú de aplicaciones
+    apps="$HOME/.local/share/applications"; mkdir -p "$apps"
+    printf '[Desktop Entry]
+Type=Application
+Name=PlayFerry
+Comment=Pasa tus listas de Spotify a YouTube Music
+Exec=%s/playferry-gui
+Icon=%s
+Categories=AudioVideo;Audio;
+Terminal=false
+'       "$bin" "$("$bin/python" -c 'import playferry, pathlib; print(pathlib.Path(playferry.__file__).with_name("logo.png"))')" > "$apps/playferry.desktop"
+    ok "PlayFerry añadido al menú de aplicaciones"
+  fi
+else
+  printf 'Para la ventana gráfica instala Tkinter (p. ej. %ssudo apt install python3-tk%s). La terminal funciona igual.
+' "$negrita" "$fin"
+fi
 case ":$PATH:" in
   *":$ENLACES:"*) ;;
   *)

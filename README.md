@@ -4,9 +4,9 @@
 
 # PlayFerry
 
-**Pasa tus listas de canciones de Spotify a YouTube Music desde la terminal.**
+**Pasa tus listas de canciones de Spotify a YouTube Music, desde una ventana o desde la terminal.**
 
-[![Versión](https://img.shields.io/badge/versión-0.3.0-ff6a3d?style=flat-square)](pyproject.toml)
+[![Versión](https://img.shields.io/badge/versión-0.4.0-ff6a3d?style=flat-square)](pyproject.toml)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-24205a?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org)
 [![rich](https://img.shields.io/badge/rich-terminal-ffb238?style=flat-square)](https://github.com/Textualize/rich)
@@ -44,10 +44,27 @@ Necesitas [git](https://git-scm.com/downloads) y [Python 3.10 o superior](https:
 | Linux, macOS o Git Bash | `git clone https://github.com/jcasadomolina/playferry && cd playferry && bash install.sh` |
 | Windows (PowerShell) | `git clone https://github.com/jcasadomolina/playferry; cd playferry; powershell -ExecutionPolicy Bypass -File install.ps1` |
 
-El instalador crea un entorno de Python solo para PlayFerry y te pregunta si añade el comando al PATH.
+El instalador crea un entorno de Python solo para PlayFerry, añade el acceso directo a la ventana y te pregunta si añade el comando al PATH.
 Para actualizar, haz `git pull` en la carpeta y vuelve a ejecutar el instalador.
 
 ## Usar
+
+### Con ventana
+
+Abre **PlayFerry** desde el menú Inicio (Windows) o el menú de aplicaciones (Linux), o escribe `playferry-gui`.
+
+| Zona | Qué muestra |
+|---|---|
+| Arriba a la derecha | Tus cuentas: Spotify (vía Exportify) y YouTube Music, conectada o no, con su botón. |
+| Pestaña «Spotify → YouTube Music» | Los 3 pasos, tu lista y el estado de cada canción: ✔ encontrada, ? revisar, ✖ no está. |
+| Pestaña «Mis listas de YouTube Music» | Tus listas y sus canciones; puedes guardarlas en CSV. |
+| Barra inferior | Qué está haciendo PlayFerry en cada momento, con barra de progreso. |
+
+> [!NOTE]
+> En Linux la ventana necesita Tkinter: `sudo apt install python3-tk` (Debian/Ubuntu) o `sudo dnf install python3-tkinter` (Fedora).
+> El instalador lo comprueba y te avisa.
+
+### Con la terminal
 
 ```bash
 playferry
@@ -118,7 +135,8 @@ En modo de prueba, Google admite hasta 100 usuarios y la sesión caduca a los 7 
 
 | Archivo | Para qué sirve |
 |---|---|
-| `src/playferry/asistente.py` | El asistente interactivo |
+| `src/playferry/gui.py` | La ventana, con Tkinter (incluido en Python) |
+| `src/playferry/asistente.py` | El asistente interactivo de la terminal |
 | `src/playferry/ui.py` | Colores, tablas y preguntas, con [rich](https://github.com/Textualize/rich) |
 | `src/playferry/exportify.py` | Detectar y leer los CSV de Exportify |
 | `src/playferry/ytmusic.py` | Iniciar sesión, buscar y crear listas en YouTube Music |

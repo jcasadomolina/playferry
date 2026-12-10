@@ -42,6 +42,15 @@ Ok "$(& "$scripts\playferry.exe" --version) instalado"
 $bin = Join-Path $destino 'bin'
 New-Item -ItemType Directory -Force $bin | Out-Null
 Set-Content -Path (Join-Path $bin 'playferry.cmd') -Value "@`"$scripts\playferry.exe`" %*" -Encoding ascii
+Set-Content -Path (Join-Path $bin 'playferry-gui.cmd') -Value "@start `"`" `"$scripts\playferry-gui.exe`" %*" -Encoding ascii
+
+# 5. Acceso directo en el menú Inicio para abrir la ventana
+$acceso = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'PlayFerry.lnk'))
+$acceso.TargetPath = "$scripts\playferry-gui.exe"
+$acceso.Description = 'Pasa tus listas de Spotify a YouTube Music'
+$acceso.Save()
+Ok 'PlayFerry añadido al menú Inicio'
+
 $ruta = [Environment]::GetEnvironmentVariable('Path', 'User')
 if (($ruta -split ';') -notcontains $bin) {
     $r = Read-Host '? ¿Añado playferry a tu PATH para usarlo desde cualquier terminal? [s/n]'
@@ -54,4 +63,4 @@ if (($ruta -split ';') -notcontains $bin) {
 }
 
 Paso 'Listo'
-Write-Host 'Escribe ' -NoNewline; Write-Host 'playferry' -ForegroundColor White -NoNewline; Write-Host ' para empezar.'
+Write-Host 'Escribe ' -NoNewline; Write-Host 'playferry' -ForegroundColor White -NoNewline; Write-Host ' para empezar, o abre PlayFerry desde el menú Inicio.'

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "playferry"
-version = "0.3.0"
+version = "0.4.0"
 description = "Analiza y pasa listas de canciones de una plataforma de música a otra."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -19,3 +19,10 @@ dependencies = [
 # al instalarlo, pip crea un ejecutable "playferry" que llama a playferry.cli:main
 [project.scripts]
 playferry = "playferry.cli:main"
+
+# Ventana gráfica: en Windows, gui-scripts crea un .exe que se abre sin consola detrás
+[project.gui-scripts]
+playferry-gui = "playferry.gui:main"
+
+[tool.setuptools.package-data]
+playferry = ["logo.png"]
