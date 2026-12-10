@@ -6,7 +6,7 @@
 
 **Pasa tus listas de canciones de Spotify a YouTube Music, desde una ventana o desde la terminal.**
 
-[![Versión](https://img.shields.io/badge/versión-0.4.0-ff6a3d?style=flat-square)](pyproject.toml)
+[![Versión](https://img.shields.io/badge/versión-0.5.0-ff6a3d?style=flat-square)](pyproject.toml)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-24205a?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org)
 [![rich](https://img.shields.io/badge/rich-terminal-ffb238?style=flat-square)](https://github.com/Textualize/rich)
@@ -29,9 +29,9 @@
 ## Qué hace
 
 - **Un asistente que te guía**: preguntas de sí o no (`s/n`, también vale `y/n`) y tablas con tus listas y canciones en cada paso.
-- **Spotify → YouTube Music**: abre [Exportify](https://exportify.app), detecta solo el archivo que descargas, busca cada canción y crea la lista privada en tu cuenta.
+- **Spotify → YouTube Music**: PlayFerry maneja [Exportify](https://exportify.app) por ti en una ventana aparte: inicias sesión en Spotify una vez, eliges la lista en PlayFerry y él la exporta, busca cada canción y crea la lista privada en tu cuenta. No tienes que descargar ni buscar ningún archivo.
 - **Decide si es la misma canción** comparando título, artista y duración. Las dudosas te las enseña para que decidas tú.
-- **Inicio de sesión sin contraseñas**: YouTube Music usa un código en `google.com/device`. PlayFerry nunca ve tu contraseña.
+- **Inicio de sesión de un clic**: PlayFerry abre tu Chrome, Edge o Brave en una ventana aparte, inicias sesión en YouTube Music como siempre y la ventana se cierra sola. PlayFerry nunca ve tu contraseña.
 - **Ver y guardar tus listas** de YouTube Music en CSV.
 - **YouTube Music → Spotify** aparece en el menú, pero no está disponible: Spotify exige Premium al dueño de la app para crear listas.
 
@@ -92,7 +92,9 @@ playferry ytmusic crear encontradas.csv --nombre "Mi lista"
 
 - Las sesiones y credenciales se guardan en `~/.config/playferry/`, nunca dentro del repositorio.
 - PlayFerry solo pide permiso para gestionar tu cuenta de YouTube; las listas que crea son privadas.
-- Nunca pegues cookies ni cabeceras del navegador en ningún sitio: con el código de dispositivo no hace falta.
+- Para iniciar sesión, PlayFerry usa un perfil de navegador propio (`~/.config/playferry/navegador`) y abre su puerto de depuración solo en `127.0.0.1` mientras dura el inicio de sesión.
+- Si no tienes Chrome, Edge, Brave ni Chromium, la ventana te guía para copiar las cabeceras de una petición de music.youtube.com. Incluyen tu cookie de sesión y valen como una contraseña: pégalas solo en PlayFerry, nunca en chats, issues ni repositorios. Al leerlas, PlayFerry vacía el portapapeles.
+- Si las has compartido por error, cierra la sesión de YouTube en el navegador para invalidarlas.
 
 ## Cómo funciona por dentro
 
@@ -118,7 +120,12 @@ Por eso PlayFerry usa Exportify, que tiene su propia app autorizada. El código 
 (`playferry spotify listas`) por si tienes Premium; necesita la variable `SPOTIFY_CLIENT_ID` de una app creada en
 <https://developer.spotify.com/dashboard> con la dirección de retorno `http://127.0.0.1:8888/callback`.
 
-### Google Cloud (solo quien mantiene PlayFerry)
+### Google Cloud (opcional)
+
+> [!WARNING]
+> Desde agosto de 2025, YouTube Music responde «HTTP 400: Request contains an invalid argument» a los inicios de sesión con un
+> cliente OAuth propio ([ytmusicapi #813](https://github.com/sigma67/ytmusicapi/issues/813)). Por eso PlayFerry inicia sesión
+> con tu navegador. El código de Google se mantiene como opción por si Google lo vuelve a permitir.
 
 El inicio de sesión de YouTube Music necesita un proyecto de Google Cloud. Se crea una vez y es gratis:
 
@@ -138,7 +145,8 @@ En modo de prueba, Google admite hasta 100 usuarios y la sesión caduca a los 7 
 | `src/playferry/gui.py` | La ventana, con Tkinter (incluido en Python) |
 | `src/playferry/asistente.py` | El asistente interactivo de la terminal |
 | `src/playferry/ui.py` | Colores, tablas y preguntas, con [rich](https://github.com/Textualize/rich) |
-| `src/playferry/exportify.py` | Detectar y leer los CSV de Exportify |
+| `src/playferry/exportify.py` | Manejar Exportify (leer tus listas y exportar una) y leer sus CSV |
+| `src/playferry/navegador.py` | Abrir tu navegador para iniciar sesión y recoger la sesión |
 | `src/playferry/ytmusic.py` | Iniciar sesión, buscar y crear listas en YouTube Music |
 | `src/playferry/parecido.py` | Decidir si dos canciones son la misma |
 | `src/playferry/spotify.py` | API oficial de Spotify (necesita Premium) |

@@ -6,7 +6,9 @@ admite que otro hilo toque la interfaz.
 """
 import queue
 import re
+import shutil
 import sys
+import tempfile
 import threading
 import time
 import tkinter as tk
@@ -14,7 +16,7 @@ import webbrowser
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from . import __version__, exportify, ytmusic
+from . import __version__, exportify, navegador, ytmusic
 from .lista import escribir_csv
 
 FONDO, TINTA, SUAVE, CORAL, AMBAR, CREMA = "#f7f2ea", "#24205a", "#6c6880", "#ff6a3d", "#ffb238", "#f5e6c8"
@@ -88,7 +90,7 @@ class App(tk.Tk):
         ttk.Label(c, text=f"v{__version__}", style="Suave.TLabel").pack(side="left", padx=8, pady=(8, 0))
 
         self.cuenta_yt = self._cuenta(c, "YouTube Music", "Comprobando…", "Conectar", self.conectar)
-        self._cuenta(c, "Spotify", "Vía Exportify, sin Premium", "Abrir Exportify", self.abrir_exportify)
+        self._cuenta(c, "Spotify", "Vía Exportify, sin Premium", "Ver mis listas", self.descargar)
 
     def _cuenta(self, padre, nombre, estado, boton, accion):
         f = ttk.Frame(padre, style="Cuenta.TFrame", padding=(10, 6))
@@ -129,7 +131,7 @@ class App(tk.Tk):
         self.pasos.pack(side="left")
         self.b_archivo = ttk.Button(arriba, text="Elegir archivo…", command=self.elegir_archivo)
         self.b_archivo.pack(side="right")
-        self.b_descargar = ttk.Button(arriba, text="Descargar de Spotify", command=self.descargar)
+        self.b_descargar = ttk.Button(arriba, text="Mis listas de Spotify", command=self.descargar)
         self.b_descargar.pack(side="right", padx=6)
 
         self.titulo_lista = ttk.Label(p, text="Ninguna lista cargada", font=("Segoe UI Semibold", 12))
@@ -182,6 +184,12 @@ class App(tk.Tk):
         self.estado.pack(side="left")
         self.progreso = ttk.Progressbar(b, length=220, mode="determinate")
         self.progreso.pack(side="right")
+
+    def _centrar(self, v):
+        v.update_idletasks()
+        x = self.winfo_rootx() + (self.winfo_width() - v.winfo_reqwidth()) // 2
+        y = self.winfo_rooty() + (self.winfo_height() - v.winfo_reqheight()) // 3
+        v.geometry(f"+{max(x, 0)}+{max(y, 0)}")
 
     # ---------- estado y tareas en segundo plano ----------
 
@@ -281,6 +289,64 @@ class App(tk.Tk):
         self.avisar(f"Sesión de YouTube Music activa · {len(self.listas)} listas.")
 
     def conectar(self, despues=None):
+        """Abre tu navegador en YouTube Music y recoge la sesión en cuanto inicias sesión."""
+        if not navegador.buscar_navegador():
+            self.conectar_manual(despues)
+            return
+
+        def trabajo():
+            ytmusic.guardar_cabeceras(navegador.iniciar_sesion())
+            yt = ytmusic.cliente()
+            return yt, ytmusic.mis_listas(yt)
+        self.tarea("Inicia sesión en YouTube Music en la ventana del navegador que se ha abierto. Se cerrará sola.",
+                   trabajo, lambda r: (self._conectado(r), despues and despues()))
+
+    def conectar_manual(self, despues=None):
+        """Sin Chrome ni Edge: copiar a mano las cabeceras de una petición de YouTube Music."""
+        v = tk.Toplevel(self, bg=FONDO, padx=26, pady=20)
+        v.title("Conectar YouTube Music")
+        v.transient(self)
+        v.resizable(False, False)
+        ttk.Label(v, text="Conecta tu cuenta desde el navegador", font=("Segoe UI Semibold", 13)).pack(anchor="w")
+        pasos = ("1.  Abre music.youtube.com con tu cuenta (botón de abajo).\n"
+                 "2.  Pulsa F12, ve a la pestaña «Red» (Network) y escribe  browse  en el filtro.\n"
+                 "3.  En YouTube Music, entra en «Biblioteca»: aparecerá una petición «browse».\n"
+                 "4.  Clic derecho sobre ella → Copiar → «Copiar encabezados de solicitud».\n"
+                 "5.  Vuelve aquí y pulsa «Leer del portapapeles».")
+        ttk.Label(v, text=pasos, justify="left").pack(anchor="w", pady=(10, 10))
+        ttk.Label(v, text="⚠  Esas cabeceras valen como tu contraseña: no las pegues en ningún otro sitio.\n"
+                          "    PlayFerry las guarda solo en este equipo y vacía el portapapeles al leerlas.",
+                  foreground="#b7791f", justify="left").pack(anchor="w")
+        botones = ttk.Frame(v, padding=(0, 16, 0, 0))
+        botones.pack(fill="x")
+
+        def leer():
+            try:
+                texto = self.clipboard_get()
+            except tk.TclError:
+                texto = ""
+            self.clipboard_clear()  # que la cookie no se quede en el portapapeles
+            v.destroy()
+
+            def trabajo():
+                try:
+                    ytmusic.guardar_cabeceras(texto)
+                    yt = ytmusic.cliente()
+                    return yt, ytmusic.mis_listas(yt)
+                except Exception:
+                    ytmusic.SESION.unlink(missing_ok=True)  # cabeceras que no sirven no se guardan
+                    raise
+            self.tarea("Comprobando tu cuenta de YouTube Music…", trabajo,
+                       lambda r: (self._conectado(r), despues and despues()))
+
+        ttk.Button(botones, text="Abrir YouTube Music", command=lambda: webbrowser.open("https://music.youtube.com")
+                   ).pack(side="left")
+        ttk.Button(botones, text="Leer del portapapeles", style="Principal.TButton", command=leer).pack(side="right")
+        ttk.Button(botones, text="Código de Google (puede fallar)", command=lambda: (v.destroy(), self.conectar_codigo(despues))
+                   ).pack(side="right", padx=6)
+        self._centrar(v)
+
+    def conectar_codigo(self, despues=None):
         if ytmusic.cliente_google() is None and not self._pedir_google():
             return
         ventana, cancelado = {}, threading.Event()
@@ -324,6 +390,7 @@ class App(tk.Tk):
                    command=lambda: webbrowser.open(url)).pack(side="left", padx=4)
         ttk.Label(v, text="Esta ventana se cerrará sola cuando inicies sesión.", style="Suave.TLabel").pack(pady=(12, 0))
         copiar()
+        self._centrar(v)
         webbrowser.open(url)
         self.avisar("Esperando a que inicies sesión en el navegador… (el código ya está copiado)", "girando")
 
@@ -346,6 +413,7 @@ class App(tk.Tk):
                 guardado.set(True)
                 v.destroy()
         ttk.Button(v, text="Guardar", style="Principal.TButton", command=guardar).grid(row=3, column=1, sticky="e", pady=(14, 0))
+        self._centrar(v)
         self.wait_window(v)
         return guardado.get()
 
@@ -363,6 +431,44 @@ class App(tk.Tk):
         webbrowser.open(exportify.WEB)
 
     def descargar(self):
+        """Abre Exportify en una ventana aparte, lee tus listas de Spotify y te deja elegir una aquí."""
+        if not navegador.buscar_navegador():
+            self.descargar_manual()
+            return
+        self.tarea("Abriendo Exportify… Si te lo pide, pulsa «Comenzar» (Get Started) e inicia sesión en Spotify.",
+                   exportify.listas_spotify, self._elegir_spotify)
+
+    def _elegir_spotify(self, listas):
+        if not listas:
+            self.avisar("Exportify no muestra ninguna lista en tu cuenta de Spotify.")
+            return
+        self.avisar(f"Tienes {len(listas)} listas en Spotify. Elige cuál pasar.")
+        v = tk.Toplevel(self, bg=FONDO, padx=20, pady=16)
+        v.title("Tus listas de Spotify")
+        v.transient(self)
+        ttk.Label(v, text="¿Qué lista quieres pasar a YouTube Music?", font=("Segoe UI Semibold", 12)).pack(anchor="w")
+        marco, tabla = self._tabla(v, [("nombre", "Lista", 320), ("total", "Canciones", 90)])
+        tabla.configure(height=12)
+        marco.pack(fill="both", expand=True, pady=10)
+        for uri, nombre, total in listas:
+            tabla.insert("", "end", iid=uri, values=(nombre, total))
+
+        def usar(_=None):
+            if not tabla.selection():
+                return
+            uri, nombre = tabla.selection()[0], tabla.item(tabla.selection()[0], "values")[0]
+            v.destroy()
+            carpeta = Path(tempfile.mkdtemp(prefix="playferry-"))  # el CSV es solo de paso: se borra al leerlo
+
+            def listo(ruta):
+                self.cargar_lista(ruta, nombre)
+                shutil.rmtree(carpeta, ignore_errors=True)
+            self.tarea(f"Exportify está preparando «{nombre}»…", lambda: exportify.exportar(uri, carpeta), listo)
+        tabla.bind("<Double-1>", usar)
+        ttk.Button(v, text="Pasar esta lista", style="Principal.TButton", command=usar).pack(anchor="e")
+        self._centrar(v)
+
+    def descargar_manual(self):
         carpeta, desde = exportify.carpeta_descargas(), time.time() - 2
         self.abrir_exportify()
         self.tarea(f"Esperando la lista en {carpeta}… En Exportify, inicia sesión y pulsa «Export».",
@@ -380,15 +486,16 @@ class App(tk.Tk):
         if ruta:
             self.cargar_lista(Path(ruta))
 
-    def cargar_lista(self, ruta):
+    def cargar_lista(self, ruta, nombre=None):
         try:
             self.canciones = exportify.leer_exportify(ruta)
         except (OSError, ValueError) as e:
             messagebox.showerror("PlayFerry", f"No puedo leer {ruta.name}: {e}", parent=self)
             return
         self.filas = []
-        self.nombre.set(ruta.stem)
-        self.titulo_lista.configure(text=f"{ruta.stem} · {len(self.canciones)} canciones")
+        nombre = nombre or ruta.stem
+        self.nombre.set(nombre)
+        self.titulo_lista.configure(text=f"{nombre} · {len(self.canciones)} canciones")
         self.t_canciones.delete(*self.t_canciones.get_children())
         for c in self.canciones:
             self.t_canciones.insert("", "end", values=(ESTADOS[None][0], c.titulo, c.artista, "", ""), tags=("None",))

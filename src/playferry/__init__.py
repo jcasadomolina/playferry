@@ -1,6 +1,6 @@
 from pathlib import Path
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 # Sesiones y credenciales: fuera del repositorio, nunca se suben a git
 CONFIG = Path.home() / ".config" / "playferry"

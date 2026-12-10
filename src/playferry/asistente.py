@@ -5,7 +5,7 @@ import webbrowser
 
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, SpinnerColumn, TextColumn
 
-from . import __version__, exportify, ui, ytmusic
+from . import __version__, exportify, navegador, ui, ytmusic
 from .lista import escribir_csv
 
 consola = ui.consola
@@ -179,7 +179,16 @@ def sesion_youtube():
             ui.aviso("Tu sesión de YouTube Music ha caducado. Hay que volver a iniciarla.")
             ytmusic.cerrar_sesion()
 
-    if ytmusic.cliente_google() is None:
+    if navegador.buscar_navegador():
+        ui.recuadro("Voy a abrir tu navegador en YouTube Music, en una ventana aparte.\n"
+                    "Inicia sesión con tu cuenta como siempre: la ventana se cerrará sola al terminar.",
+                    titulo="Iniciar sesión en YouTube Music")
+        with consola.status("Esperando a que inicies sesión en el navegador… [dim](Ctrl+C para cancelar)[/]"):
+            ytmusic.guardar_cabeceras(navegador.iniciar_sesion())
+        ui.ok("Sesión iniciada. No tendrás que repetirlo la próxima vez.")
+        return ytmusic.cliente()
+
+    if ytmusic.cliente_google() is None:  # sin Chrome ni Edge: código de Google (YouTube Music puede rechazarlo)
         configurar_google()
 
     def mostrar_codigo(url, codigo):

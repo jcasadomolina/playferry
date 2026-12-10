@@ -14,7 +14,7 @@ from .parecido import estado, parecido
 
 from . import CONFIG
 SESION_OAUTH = CONFIG / "ytmusic-oauth.json"
-SESION = CONFIG / "ytmusic-navegador.json"  # método antiguo (cabeceras del navegador), se sigue aceptando
+SESION = CONFIG / "ytmusic-navegador.json"  # cabeceras del navegador: el método que YouTube Music acepta hoy
 CLIENTE_GOOGLE = CONFIG / "google-cliente.json"
 
 COLUMNAS = ["titulo", "artista", "album", "duracion", "estado", "parecido", "yt_titulo", "yt_artista", "video_id"]
@@ -82,19 +82,26 @@ def cerrar_sesion():
 def cliente():
     """Cliente de YouTube Music con tu sesión iniciada."""
     from ytmusicapi import OAuthCredentials, YTMusic
+    if SESION.exists():  # primero el navegador: desde 2025 YouTube Music responde 400 a los clientes OAuth propios
+        return YTMusic(str(SESION))
     if SESION_OAUTH.exists():
         client_id, client_secret = cliente_google()
         return YTMusic(str(SESION_OAUTH), oauth_credentials=OAuthCredentials(client_id=client_id, client_secret=client_secret))
-    if SESION.exists():
-        return YTMusic(str(SESION))
     raise RuntimeError("no has iniciado sesión en YouTube Music. Ejecuta `playferry` y sigue el asistente.")
 
 
 def conectar_navegador(archivo_cabeceras):
-    """Método alternativo: convierte las cabeceras copiadas del navegador en un archivo de sesión."""
+    guardar_cabeceras(Path(archivo_cabeceras).read_text(encoding="utf-8"))
+
+
+def guardar_cabeceras(texto):
+    """Convierte las cabeceras copiadas de una petición de music.youtube.com en el archivo de sesión."""
+    if "cookie" not in texto.lower() or "x-goog-authuser" not in texto.lower():
+        raise ValueError("no son las cabeceras de una petición de YouTube Music: falta la cookie o x-goog-authuser. "
+                         "Copia las de una petición «browse» de music.youtube.com.")
     from ytmusicapi import setup
     CONFIG.mkdir(parents=True, exist_ok=True)
-    setup(filepath=str(SESION), headers_raw=Path(archivo_cabeceras).read_text(encoding="utf-8"))
+    setup(filepath=str(SESION), headers_raw=texto)
 
 
 # ---------- leer tus listas ----------

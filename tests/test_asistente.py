@@ -94,3 +94,23 @@ class TestIniciarSesion(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCabecerasNavegador(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir)
+        for nombre, valor in {"CONFIG": self.dir, "SESION": self.dir / "navegador.json"}.items():
+            parche = mock.patch.object(ytmusic, nombre, valor)
+            parche.start()
+            self.addCleanup(parche.stop)
+
+    def test_rechaza_lo_que_no_son_cabeceras(self):
+        with self.assertRaises(ValueError):
+            ytmusic.guardar_cabeceras("hola, esto es otra cosa del portapapeles")
+        self.assertFalse(ytmusic.SESION.exists())
+
+    def test_guarda_cabeceras_validas(self):
+        ytmusic.guardar_cabeceras("accept: */*\ncookie: SAPISID=abc; __Secure-3PAPISID=abc\nx-goog-authuser: 0\n")
+        datos = json.loads(ytmusic.SESION.read_text(encoding="utf-8"))
+        self.assertIn("SAPISID=abc", datos["cookie"])
