@@ -6,6 +6,7 @@ admite que otro hilo toque la interfaz.
 """
 import queue
 import re
+import sys
 import threading
 import time
 import tkinter as tk
@@ -72,6 +73,8 @@ class App(tk.Tk):
         try:
             self.icono = tk.PhotoImage(file=str(Path(__file__).with_name("logo.png")))
             self.iconphoto(True, self.icono)
+            if sys.platform == "win32":  # el .ico trae tamaños pequeños nítidos para la barra de tareas
+                self.iconbitmap(default=str(Path(__file__).with_name("logo.ico")))
             self.logo = self.icono.subsample(6)
         except tk.TclError:  # sin el PNG la ventana funciona igual
             self.logo = None
@@ -481,4 +484,7 @@ class App(tk.Tk):
 
 
 def main():
+    if sys.platform == "win32":  # sin esto Windows agrupa la ventana con Python y enseña su icono en la barra de tareas
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("PlayFerry")
     App().mainloop()

@@ -48,6 +48,7 @@ Set-Content -Path (Join-Path $bin 'playferry-gui.cmd') -Value "@start `"`" `"$sc
 $acceso = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'PlayFerry.lnk'))
 $acceso.TargetPath = "$scripts\playferry-gui.exe"
 $acceso.Description = 'Pasa tus listas de Spotify a YouTube Music'
+$acceso.IconLocation = Join-Path $destino 'venv\Lib\site-packages\playferry\logo.ico'
 $acceso.Save()
 Ok 'PlayFerry añadido al menú Inicio'
 

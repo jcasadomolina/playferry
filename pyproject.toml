@@ -25,4 +25,4 @@ playferry = "playferry.cli:main"
 playferry-gui = "playferry.gui:main"
 
 [tool.setuptools.package-data]
-playferry = ["logo.png"]
+playferry = ["logo.png", "logo.ico"]
